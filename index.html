@@ -1081,7 +1081,7 @@ function vrNext(){
   for (var r = 0; r < VQ.tot; r++) dots += '<span class="d' + (r < VQ.n ? ' done' : (r === VQ.n ? ' cur' : '')) + '" style="width:16px;height:16px"></span>';
   var h = '<div class="top"><button class="ib" onclick="vrMenu()">🏠</button><div class="dots" style="gap:6px">' + dots + '</div><span style="width:56px"></span></div>' +
     '<div class="stage"><div class="cap">Nghe và chọn chữ đúng</div>' +
-    '<button class="cta" style="background:#43a047;font-size:clamp(60px,20vw,110px);padding:10px 34px" onclick="vrHear()">🔊</button></div>' +
+    '<button class="cta" style="background:#43a047;font-size:clamp(60px,20vw,110px);padding:10px 34px" onclick="vrHear()">🔊</button><div style="font-size:clamp(44px,14vw,72px);font-weight:800;color:#00897b;line-height:1.1">' + ans[1] + '</div></div>' +
     '<div class="opts" style="gap:10px;grid-template-columns:repeat(6,1fr)">';
   opts.forEach(function(v, oi){
     h += '<button class="opt" style="min-height:clamp(96px,16vh,140px);grid-column:' + (oi === 3 ? '2 / span 2' : (oi === 4 ? '4 / span 2' : 'span 2')) + '" data-l="' + v[0] + '" onclick="vrPick(this)">' + v[0] + '<small>' + v[0].toUpperCase() + '</small></button>';
