@@ -1038,8 +1038,8 @@ function wClear(){
 
 /* ---------- Cách đọc chữ cái tiếng Việt ---------- */
 var VR = [['a','a','a'],['ă','ă','á'],['â','â','ớ'],['b','bờ','bờ'],['c','cờ','cờ'],['d','dờ','dờ'],['đ','đờ','đờ'],['e','e','e'],['ê','ê','ê'],
-  ['g','gờ','gờ'],['h','hờ','hờ'],['i','i','i'],['k','ca','ca'],['l','lờ','lờ'],['m','mờ','mờ'],['n','nờ','nờ'],['o','o','o'],['ô','ô','ô'],['ơ','ơ','ơ'],
-  ['p','pờ','pờ'],['q','cu','cu'],['r','rờ','rờ'],['s','sờ','sờ'],['t','tờ','tờ'],['u','u','u'],['ư','ư','ư'],['v','vờ','vờ'],['x','xờ','xờ'],['y','y','i']];
+  ['g','gờ','gờ'],['h','hờ','hờ'],['i','i','í'],['k','ca','ca'],['l','lờ','lờ'],['m','mờ','mờ'],['n','nờ','nờ'],['o','o','o'],['ô','ô','ô'],['ơ','ơ','ơ'],
+  ['p','pờ','pờ'],['q','cu','cu'],['r','rờ','rờ'],['s','sờ','sờ'],['t','tờ','tờ'],['u','u','u'],['ư','ư','ư'],['v','vờ','vờ'],['x','xờ','xờ'],['y','y','í']];
 function vrMenu(){
   S.mode = 'vr'; S.token++; S.wdone = true; stopSpeech();
   var h = '<div class="bar"><button class="ib" onclick="home()">🏠</button><div class="title">Cách đọc</div><span style="width:56px"></span></div>' +
@@ -1049,6 +1049,7 @@ function vrMenu(){
          '<span class="e" style="font-size:clamp(38px,11vw,58px)">' + v[0] + ' ' + v[0].toUpperCase() + '</span>' +
          '<span class="t" style="font-size:clamp(24px,7vw,32px);color:#fff59d">' + v[1] + '</span></button>';
   });
+  h += '<button class="mb wide" style="grid-column:1 / span 3;background:#ff7043;min-height:clamp(90px,13vh,120px);flex-direction:row;gap:12px" onclick="vrQuiz()"><span class="e" style="font-size:clamp(40px,11vw,56px)">🎧</span><span class="t" style="font-size:clamp(22px,6.4vw,30px)">Nghe và chọn chữ</span></button>';
   h += '</div>';
   app.innerHTML = h;
 }
@@ -1057,6 +1058,65 @@ function vrSay(i){
   var b = document.getElementById('vr' + i);
   if (b) { b.classList.remove('shake'); void b.offsetWidth; b.style.transform = 'scale(1.06)'; setTimeout(function(){ b.style.transform = ''; }, 250); }
   say([{t: VR[i][2], l: 'vi'}]);
+}
+
+/* Game: nghe âm, chọn chữ (chỉ chọn 1 lần) */
+var VQ = {};
+function vrQuiz(){
+  ctx(); sfx.tap();
+  S.mode = 'vrq'; S.token++; stopSpeech();
+  VQ = {n: 0, ok: 0, tot: 6, tk: S.token, lock: false};
+  vrNext();
+}
+function vrNext(){
+  if (S.token !== VQ.tk) return;
+  if (VQ.n >= VQ.tot) return vrEnd();
+  VQ.lock = false;
+  var pool = VR.filter(function(v){ return v[0] !== 'y'; });
+  var ans = rnd(pool);
+  var others = shuffle(pool.filter(function(v){ return v[0] !== ans[0] && v[2] !== ans[2]; })).slice(0, 2);
+  VQ.ans = ans;
+  var opts = shuffle([ans].concat(others));
+  var dots = '';
+  for (var r = 0; r < VQ.tot; r++) dots += '<span class="d' + (r < VQ.n ? ' done' : (r === VQ.n ? ' cur' : '')) + '"></span>';
+  var h = '<div class="top"><button class="ib" onclick="vrMenu()">🏠</button><div class="dots">' + dots + '</div><span style="width:56px"></span></div>' +
+    '<div class="stage"><div class="cap">Nghe và chọn chữ đúng</div>' +
+    '<button class="cta" style="background:#43a047;font-size:clamp(60px,20vw,110px);padding:10px 34px" onclick="vrHear()">🔊</button></div>' +
+    '<div class="opts g3">';
+  opts.forEach(function(v){
+    h += '<button class="opt" data-l="' + v[0] + '" onclick="vrPick(this)">' + v[0] + '<small>' + v[0].toUpperCase() + '</small></button>';
+  });
+  h += '</div>';
+  app.innerHTML = h;
+  setTimeout(function(){ if (S.token === VQ.tk) vrHear(); }, 400);
+}
+function vrHear(){ if (VQ.ans) say([{t: VQ.ans[2], l: 'vi'}]); }
+function vrPick(el){
+  if (VQ.lock) return;
+  VQ.lock = true; ctx();
+  var tk = VQ.tk, good = el.getAttribute('data-l') === VQ.ans[0];
+  VQ.n++;
+  if (good) {
+    VQ.ok++; sfx.good(); el.classList.add('right'); confetti(12);
+    say(rnd(['Giỏi quá!', 'Đúng rồi!', 'Hay quá!']), function(){ setTimeout(vrNext, 500); });
+  } else {
+    sfx.bad(); el.classList.add('shake');
+    Array.prototype.forEach.call(document.querySelectorAll('.opt'), function(o){
+      if (o.getAttribute('data-l') === VQ.ans[0]) o.classList.add('right'); else if (o !== el) o.classList.add('dim');
+    });
+    say('Chưa đúng rồi. Chữ này đọc là ' + VQ.ans[1] + '.', function(){ setTimeout(vrNext, 500); });
+  }
+  setTimeout(function(){ if (S.token === tk && VQ.lock && document.querySelector('.opt')) { /* dự phòng nếu không có tiếng */ } }, 100);
+}
+function vrEnd(){
+  S.total += VQ.ok;
+  var stars = '';
+  for (var i = 0; i < VQ.tot; i++) stars += i < VQ.ok ? '⭐' : '☆';
+  app.innerHTML = '<div class="end"><div class="big">🏆</div><div class="title">Giỏi quá!</div><div class="stars">' + stars + '</div>' +
+    '<div class="row"><button class="cta" style="background:#43a047" onclick="vrQuiz()">🔁</button>' +
+    '<button class="cta" style="background:#ff7043" onclick="vrMenu()">⬅️</button></div></div>';
+  sfx.win(); confetti(40);
+  setTimeout(function(){ say('Giỏi quá! Con được ' + VQ.ok + ' ngôi sao!'); }, 900);
 }
 
 /* ---------- Tập viết chữ: chữ cái, dấu thanh, chữ đơn (tự vẽ nét) ---------- */
