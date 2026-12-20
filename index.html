@@ -1062,10 +1062,21 @@ function vrSay(i){
 
 /* Game: nghe âm, chọn chữ (chỉ chọn 1 lần) */
 var VQ = {};
+function vrWrongGet(){ try { return JSON.parse(localStorage.getItem('bvh_vr_wrong') || '{}') || {}; } catch (e) { return {}; } }
+function vrWrongSet(o){ try { localStorage.setItem('bvh_vr_wrong', JSON.stringify(o)); } catch (e) {} }
+function vrWeighted(pool, used){
+  var w = vrWrongGet(), bag = [];
+  pool.forEach(function(v){
+    if (used.indexOf(v[0]) >= 0) return;
+    var n = 1 + 4 * Math.min(w[v[0]] || 0, 3);
+    for (var i = 0; i < n; i++) bag.push(v);
+  });
+  return bag.length ? rnd(bag) : rnd(pool);
+}
 function vrQuiz(){
   ctx(); sfx.tap();
   S.mode = 'vrq'; S.token++; stopSpeech();
-  VQ = {n: 0, ok: 0, tot: 10, tk: S.token, lock: false};
+  VQ = {n: 0, ok: 0, tot: 10, tk: S.token, lock: false, used: [], bad: []};
   vrNext();
 }
 function vrNext(){
@@ -1073,7 +1084,8 @@ function vrNext(){
   if (VQ.n >= VQ.tot) return vrEnd();
   VQ.lock = false;
   var pool = VR.filter(function(v){ return v[0] !== 'y'; });
-  var ans = rnd(pool);
+  var ans = vrWeighted(pool, VQ.used);
+  VQ.used.push(ans[0]);
   var others = shuffle(pool.filter(function(v){ return v[0] !== ans[0] && v[2] !== ans[2]; })).slice(0, 4);
   VQ.ans = ans;
   var opts = shuffle([ans].concat(others));
@@ -1096,15 +1108,18 @@ function vrPick(el){
   VQ.lock = true; ctx();
   var tk = VQ.tk, good = el.getAttribute('data-l') === VQ.ans[0];
   VQ.n++;
+  var wm = vrWrongGet(), key = VQ.ans[0];
   if (good) {
+    if (wm[key]) { wm[key]--; if (wm[key] <= 0) delete wm[key]; vrWrongSet(wm); }
     VQ.ok++; sfx.good(); el.classList.add('right'); confetti(12);
     say(rnd(['Giỏi quá!', 'Đúng rồi!', 'Hay quá!']), function(){ setTimeout(vrNext, 500); });
   } else {
+    wm[key] = (wm[key] || 0) + 1; vrWrongSet(wm); VQ.bad.push(VQ.ans);
     sfx.bad(); el.classList.add('shake');
     Array.prototype.forEach.call(document.querySelectorAll('.opt'), function(o){
       if (o.getAttribute('data-l') === VQ.ans[0]) o.classList.add('right'); else if (o !== el) o.classList.add('dim');
     });
-    say('Chưa đúng rồi. Chữ này đọc là ' + VQ.ans[1] + '.', function(){ setTimeout(vrNext, 500); });
+    say('Chưa đúng rồi. Chữ này đọc là ' + VQ.ans[2] + '.', function(){ setTimeout(vrNext, 500); });
   }
   setTimeout(function(){ if (S.token === tk && VQ.lock && document.querySelector('.opt')) { /* dự phòng nếu không có tiếng */ } }, 100);
 }
@@ -1112,7 +1127,18 @@ function vrEnd(){
   S.total += VQ.ok;
   var stars = '';
   for (var i = 0; i < VQ.tot; i++) stars += i < VQ.ok ? '⭐' : '☆';
-  app.innerHTML = '<div class="end"><div class="big">🏆</div><div class="title">Giỏi quá!</div><div class="stars">' + stars + '</div>' +
+  var tb = '';
+  if (VQ.bad.length) {
+    tb = '<div style="width:100%;max-width:520px"><div class="cap" style="font-size:clamp(20px,5.6vw,28px)">Các chữ cần luyện thêm</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px">';
+    VQ.bad.forEach(function(v){
+      var i2 = VR.indexOf(v);
+      tb += '<button class="mb" style="background:#00897b;min-height:0;padding:8px 4px;border-radius:20px" onclick="vrSay(' + i2 + ')"><span class="e" style="font-size:clamp(30px,9vw,44px)">' + v[0] + ' ' + v[0].toUpperCase() + '</span><span class="t" style="font-size:clamp(20px,6vw,26px);color:#fff59d">' + v[1] + '</span></button>';
+    });
+    tb += '</div><div class="cap" style="font-size:clamp(16px,4.4vw,20px);margin-top:8px">Lần sau con sẽ được hỏi các chữ này nhiều hơn.</div></div>';
+  } else {
+    tb = '<div class="cap">Con nghe đúng hết cả 10 chữ!</div>';
+  }
+  app.innerHTML = '<div class="end" style="justify-content:flex-start;overflow-y:auto;padding-top:6px"><div class="big" style="font-size:clamp(60px,18vw,100px)">🏆</div><div class="title">Giỏi quá!</div><div class="stars" style="font-size:clamp(20px,6vw,30px);letter-spacing:1px;white-space:nowrap">' + stars + '</div>' + tb +
     '<div class="row"><button class="cta" style="background:#43a047" onclick="vrQuiz()">🔁</button>' +
     '<button class="cta" style="background:#ff7043" onclick="vrMenu()">⬅️</button></div></div>';
   sfx.win(); confetti(40);
