@@ -773,7 +773,7 @@ function nextQ(){
   });
   var back = backCall();
   app.innerHTML =
-    '<div class="top"><button class="ib" onclick="' + back + '">' + (back === 'home()' ? '🏠' : '⬅️') + '</button><div class="dots">' + dots + '</div>' +
+    '<div class="top"><button class="ib" onclick="' + back + '">' + (back === 'home()' ? '🏠' : '⬅️') + '</button><div class="dots" style="gap:6px">' + dots + '</div>' +
     '<button class="ib" onclick="replay()">🔊</button></div>' +
     '<div class="stage">' + q.visual + '</div>' +
     '<div class="opts ' + q.kind + '">' + opts + '</div>';
@@ -1039,7 +1039,7 @@ function wClear(){
 /* ---------- Cách đọc chữ cái tiếng Việt ---------- */
 var VR = [['a','a','a'],['ă','ă','á'],['â','â','ớ'],['b','bờ','bờ'],['c','cờ','cờ'],['d','dờ','dờ'],['đ','đờ','đờ'],['e','e','e'],['ê','ê','ê'],
   ['g','gờ','gờ'],['h','hờ','hờ'],['i','i','í'],['k','ca','ca'],['l','lờ','lờ'],['m','mờ','mờ'],['n','nờ','nờ'],['o','o','o'],['ô','ô','ô'],['ơ','ơ','ơ'],
-  ['p','pờ','pờ'],['q','cu','cu'],['r','rờ','rờ'],['s','sờ','sờ'],['t','tờ','tờ'],['u','u','u'],['ư','ư','ư'],['v','vờ','vờ'],['x','xờ','xờ'],['y','y','í']];
+  ['p','pờ','pờ'],['q','cu','cu'],['r','rờ','rờ'],['s','sờ','sờ'],['t','tờ','tờ'],['u','u','u'],['ư','ư','ừ'],['v','vờ','vờ'],['x','xờ','xờ'],['y','y','í']];
 function vrMenu(){
   S.mode = 'vr'; S.token++; S.wdone = true; stopSpeech();
   var h = '<div class="bar"><button class="ib" onclick="home()">🏠</button><div class="title">Cách đọc</div><span style="width:56px"></span></div>' +
@@ -1065,7 +1065,7 @@ var VQ = {};
 function vrQuiz(){
   ctx(); sfx.tap();
   S.mode = 'vrq'; S.token++; stopSpeech();
-  VQ = {n: 0, ok: 0, tot: 6, tk: S.token, lock: false};
+  VQ = {n: 0, ok: 0, tot: 10, tk: S.token, lock: false};
   vrNext();
 }
 function vrNext(){
@@ -1074,17 +1074,17 @@ function vrNext(){
   VQ.lock = false;
   var pool = VR.filter(function(v){ return v[0] !== 'y'; });
   var ans = rnd(pool);
-  var others = shuffle(pool.filter(function(v){ return v[0] !== ans[0] && v[2] !== ans[2]; })).slice(0, 2);
+  var others = shuffle(pool.filter(function(v){ return v[0] !== ans[0] && v[2] !== ans[2]; })).slice(0, 4);
   VQ.ans = ans;
   var opts = shuffle([ans].concat(others));
   var dots = '';
-  for (var r = 0; r < VQ.tot; r++) dots += '<span class="d' + (r < VQ.n ? ' done' : (r === VQ.n ? ' cur' : '')) + '"></span>';
-  var h = '<div class="top"><button class="ib" onclick="vrMenu()">🏠</button><div class="dots">' + dots + '</div><span style="width:56px"></span></div>' +
+  for (var r = 0; r < VQ.tot; r++) dots += '<span class="d' + (r < VQ.n ? ' done' : (r === VQ.n ? ' cur' : '')) + '" style="width:16px;height:16px"></span>';
+  var h = '<div class="top"><button class="ib" onclick="vrMenu()">🏠</button><div class="dots" style="gap:6px">' + dots + '</div><span style="width:56px"></span></div>' +
     '<div class="stage"><div class="cap">Nghe và chọn chữ đúng</div>' +
     '<button class="cta" style="background:#43a047;font-size:clamp(60px,20vw,110px);padding:10px 34px" onclick="vrHear()">🔊</button></div>' +
-    '<div class="opts g3">';
-  opts.forEach(function(v){
-    h += '<button class="opt" data-l="' + v[0] + '" onclick="vrPick(this)">' + v[0] + '<small>' + v[0].toUpperCase() + '</small></button>';
+    '<div class="opts" style="gap:10px;grid-template-columns:repeat(6,1fr)">';
+  opts.forEach(function(v, oi){
+    h += '<button class="opt" style="min-height:clamp(96px,16vh,140px);grid-column:' + (oi === 3 ? '2 / span 2' : (oi === 4 ? '4 / span 2' : 'span 2')) + '" data-l="' + v[0] + '" onclick="vrPick(this)">' + v[0] + '<small>' + v[0].toUpperCase() + '</small></button>';
   });
   h += '</div>';
   app.innerHTML = h;
