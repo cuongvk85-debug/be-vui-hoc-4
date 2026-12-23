@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bé Học Cờ</title>
-<meta name="claude:search" content="Trò chơi học cờ tướng cho bé mẫu giáo, có giọng đọc tiếng Việt. Bé làm quen 7 quân cờ, nghe tên tìm quân, lật thẻ ghép đôi và tập đi từng quân trên bàn cờ nhỏ. Màu gỗ, xanh ngọc và đỏ. Tên khác: Chinese chess, xiangqi for kids.">
+<meta name="claude:search" content="Trò chơi học cờ tướng cho bé mẫu giáo, có giọng đọc tiếng Việt. Bé xem bàn cờ, luật chơi, tập chiếu hết trong một nước, làm quen 7 quân cờ, nghe tên tìm quân, lật thẻ ghép đôi và tập đi từng quân trên bàn cờ nhỏ. Màu gỗ, xanh ngọc và đỏ. Tên khác: Chinese chess, xiangqi for kids.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&display=swap&text=%E5%B8%A5%E4%BB%95%E7%9B%B8%E4%BF%A5%E5%82%8C%E7%82%AE%E5%85%B5%E5%B0%87%E5%A3%AB%E8%B1%A1%E8%BB%8A%E9%A6%AC%E7%A0%B2%E5%8D%92">
 <style>
@@ -20,12 +20,13 @@ h1{margin:0;font-size:clamp(25px,7vw,40px);font-weight:800;line-height:1.1;text-
 .ib{width:54px;height:54px;border-radius:50%;background:#fff;font-size:26px;flex:none;box-shadow:0 4px 0 #5cae9f}
 .ib:active,.cta:active{transform:translateY(3px);box-shadow:none}
 .ib.on{background:#ffd34d}
-.menu{flex:1;display:grid;gap:14px;align-content:center;padding:14px 0}
-.mb{display:flex;align-items:center;gap:16px;background:#fff;border-radius:28px;padding:11px 18px;font-size:clamp(23px,6.4vw,34px);font-weight:800;text-align:left;box-shadow:0 7px 0 #5cae9f}
+.menu{flex:1;display:grid;gap:12px;align-content:center;padding:14px 0}
+.mb{display:flex;align-items:center;gap:16px;background:#fff;border-radius:28px;padding:8px 18px;font-size:clamp(21px,6.4vw,34px);font-weight:800;text-align:left;box-shadow:0 7px 0 #5cae9f}
 .mb:active{transform:translateY(5px);box-shadow:0 2px 0 #5cae9f}
 .mb small{display:block;font-size:16px;font-weight:500}
-.mb .pw{width:min(clamp(66px,19vw,112px),11.5vh)}
+.mb .pw{width:min(clamp(66px,19vw,112px),7vh)}
 .mb.go{background:#ffd34d}
+.mb.col{color:#fff;box-shadow:0 7px 0 #0003}.mb.col:active{box-shadow:0 2px 0 #0003}.mb.col .p.k{color:#1f3a34}
 .pw{display:block;aspect-ratio:1;flex:none;container-type:inline-size;position:relative}
 .p{position:absolute;inset:3%;border-radius:50%;background:#f9dfaa;box-shadow:0 5cqw 0 #b8783a,0 8cqw 8cqw #0003;border:3cqw solid #d9a45e;display:grid;place-items:center}
 .p::before{content:"";position:absolute;inset:5%;border:2.4cqw solid;border-radius:50%}
@@ -71,6 +72,17 @@ h1{margin:0;font-size:clamp(25px,7vw,40px);font-weight:800;line-height:1.1;text-
 .set p{margin:0;flex:1 1 200px;font-weight:500;font-size:17px}.set p b{display:block;font-size:21px}
 .set .pw{width:64px}
 .sb{border-radius:18px;padding:11px 18px;background:#d8efea;min-height:48px}.sb.on{background:#1f7a6d;color:#fff}.sb.del{background:var(--red);color:#fff}
+.bd .z{position:absolute;padding:0;border-radius:14px;background:#ffffff55;border:4px dashed #1d5fa8}
+.bd .z.yes{background:#1f9e5588;border:4px solid #1f9e55}.bd .z.no{opacity:.25}
+.bd .hl{position:absolute;border-radius:12px;border:5px solid var(--red);background:#ffd34d55;animation:glow 1.1s infinite}
+.bd .pt::after{content:"";position:absolute;inset:36%;border-radius:50%;background:var(--red);animation:glow 1.1s infinite}
+.bd .x{z-index:5;display:grid;place-items:center;color:#d3180b;font:800 min(9vw,46px)/1 sans-serif;-webkit-text-stroke:2px #fff;paint-order:stroke}
+.bd .ring{border-radius:50%;border:5px solid #ffd34d;box-shadow:0 0 0 3px #a8141f;z-index:2;animation:glow .8s infinite;pointer-events:none}
+.bd .caught{border-color:#d3180b;box-shadow:0 0 0 4px #ffd34d;z-index:4}
+.bd .on{z-index:3}.bd .on .p{box-shadow:0 0 0 7cqw #1f9e55,0 8cqw 8cqw #0003}
+@keyframes glow{50%{opacity:.35}}
+.lst{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.lst h2{grid-column:1/-1;margin:10px 0 0;font-size:24px}
+.li{background:#fff;border-radius:18px;padding:12px;min-height:56px;font-size:18px;line-height:1.15}
 .note{background:#fff;border-radius:16px;padding:10px 14px;font-size:16px;font-weight:500}
 .shake{animation:shake .35s}
 @keyframes hop{50%{transform:translateY(-7%)}}
@@ -134,6 +146,17 @@ function moves(tp,x,y,foes,own,w){
   if(tp==='P'){add(x,y-1);if(y<=4){add(x-1,y);add(x+1,y)}}
   return out;
 }
+/* ---------- Luật cho cả hai bên. Thế cờ là mảng [quân, màu r|k, cột, hàng] ---------- */
+const ALL=[0,8,0,9],flip=(c,y)=>c==='r'?y:9-y;
+const stepsOf=(b,i)=>{const[t,c,x,y]=b[i],foe=[],own=[];b.forEach((m,j)=>{if(j!==i)(m[1]===c?own:foe).push([m[2],flip(c,m[3])])});return moves(t,x,flip(c,y),foe,own,ALL).map(q=>[q[0],flip(c,q[1])])};
+const play1=(b,i,x,y)=>b.filter((m,j)=>j===i||m[2]!==x||m[3]!==y).map(m=>m===b[i]?[m[0],m[1],x,y]:m);
+const inCheck=(b,c)=>{const k=b.find(m=>m[0]==='K'&&m[1]===c),e=b.find(m=>m[0]==='K'&&m[1]!==c);if(!k)return false;
+  if(e&&e[2]===k[2]&&!b.some(m=>m[2]===k[2]&&m[3]>Math.min(e[3],k[3])&&m[3]<Math.max(e[3],k[3])))return true;
+  return b.some((m,i)=>m[1]!==c&&stepsOf(b,i).some(q=>q[0]===k[2]&&q[1]===k[3]))};
+const legalOf=(b,i)=>stepsOf(b,i).filter(q=>!inCheck(play1(b,i,...q),b[i][1]));
+const allLegal=(b,c)=>b.flatMap((m,i)=>m[1]===c?legalOf(b,i).map(q=>[i,...q]):[]);
+const lost=(b,c)=>!allLegal(b,c).length;
+const wins=b=>allLegal(b,'r').filter(m=>lost(play1(b,...m),'k'));
 /* Đường ngắn nhất: trả về dãy nước đi, hoặc null nếu không tới được */
 function solve(tp,g){
   const key=s=>s.x+','+s.y+'|'+s.t.join(';')+'|'+s.g.join(';');
@@ -150,7 +173,7 @@ function solve(tp,g){
 
 /* ---------- Lưu, âm thanh, giọng đọc ---------- */
 const app=document.getElementById('app');
-let S={stars:0,best:{},pic:true,sound:true},tk=0;
+let S={stars:0,best:{},seen:[],miss:[],pic:true,sound:true},tk=0;
 try{Object.assign(S,JSON.parse(localStorage.getItem('be-hoc-co')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('be-hoc-co',JSON.stringify(S))}catch(e){}};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -181,11 +204,13 @@ function show(h,handlers={}){tk++;on=handlers;document.querySelectorAll('.cf').f
 A.home=()=>{try{synth.cancel()}catch(e){}
   show(`<div class="bar"><span style="display:flex;gap:8px"><button class="ib" data-a="out" aria-label="Về Bé Vui Học">🐻</button><button class="ib${S.sound?' on':''}" data-a="sound" aria-label="Bật tắt tiếng">${S.sound?'🔊':'🔇'}</button></span><h1>Bé Học Cờ</h1><div class="chip">⭐ ${S.stars}</div></div>
   <div class="menu">
-  <button class="mb" data-a="learn:0">${pc('K')}<span>Làm quen<small>Nghe tên và xem cách đi</small></span></button>
-  <button class="mb" data-a="find">${pc('N')}<span>Tìm quân<small>Nghe tên, chọn đúng quân</small></span></button>
-  <button class="mb" data-a="pair">${pc('C','k')}<span>Ghép đôi<small>Lật hai quân giống nhau</small></span></button>
-  <button class="mb" data-a="pic2">${pc('B')}<span>Quân nào hình nấy<small>Ghép chữ trên quân với hình</small></span></button>
-  <button class="mb go" data-a="walk">${pc('R')}<span>Tập đi<small>Đưa quân đi ăn Tốt đen</small></span></button>
+  <button class="mb col" style="background:#1e6fbf" data-a="learn:0">${pc('A')}<span>Làm quen<small>Nghe tên và xem cách đi</small></span></button>
+  <button class="mb col" style="background:#c74a14" data-a="find">${pc('N')}<span>Tìm quân<small>Nghe tên, chọn đúng quân</small></span></button>
+  <button class="mb col" style="background:#7443ad" data-a="pair">${pc('C','k')}<span>Ghép đôi<small>Lật hai quân giống nhau</small></span></button>
+  <button class="mb col" style="background:#26803a" data-a="pic2">${pc('B')}<span>Quân nào hình nấy<small>Ghép chữ trên quân với hình</small></span></button>
+  <button class="mb col" style="background:#c2257a" data-a="walk">${pc('R')}<span>Tập đi<small>Đưa quân đi ăn Tốt đen</small></span></button>
+  <button class="mb col" style="background:#a8141f" data-a="mates">${pc('K','k')}<span>Chiếu hết<small>Đi một nước là thắng</small></span></button>
+  <button class="mb col" style="background:#80501f" data-a="rules">${pc('K')}<span>Bàn cờ và luật<small>Sông, cung, chiếu Tướng</small></span></button>
   </div>
   <div class="row" style="margin-top:0"><button class="gear" id="gear"><span>⚙️ Ba mẹ (nhấn giữ 3 giây)</span></button></div>
   <div class="row" id="vn"></div>`);
@@ -202,7 +227,7 @@ A.parent=(ask,done)=>{try{synth.cancel()}catch(e){}
   show(hd('Ba mẹ',`⭐ ${S.stars}`)+`<div class="set">
   <section>${pc('N')}<p><b>Hình minh họa</b>Hình nhỏ ở góc quân cờ</p><button class="sb${S.pic?' on':''}" data-a="pic" aria-pressed="${S.pic}">${S.pic?'Đang bật':'Đang tắt'}</button></section>
   <section><p><b>Số sao: ${S.stars}</b>${ask===true?'Xóa hết sao, kể cả sao từng màn Tập đi?':done?'Đã đưa sao về 0.':'Đưa về 0 để bé chơi lại từ đầu'}</p>${ask===true?'<button class="sb" data-a="parent">Không</button><button class="sb del" data-a="wipe">Xóa sao</button>':'<button class="sb" data-a="ask">Reset sao</button>'}</section>
-  </div>`,{ask(){A.parent(true)},parent(){A.parent()},wipe(){S.stars=0;S.best={};save();A.parent(false,true)}})};
+  </div>`,{ask(){A.parent(true)},parent(){A.parent()},wipe(){S.stars=0;S.best={};S.seen=[];S.miss=[];save();A.parent(false,true)}})};
 A.pic=()=>{S.pic=!S.pic;save();A.parent()};
 A.again=()=>say(last);
 
@@ -214,17 +239,157 @@ function board(w,inner){
   const river=w[2]<=4&&w[3]>=5;
   let rv=river?`<rect x="0" y="${Y(4)}" width="${c}" height="1" fill="#6cc3e8" stroke="none"/>`:'';
   if(w[2]===5)rv=`<rect x="0" y="0" width="${c}" height=".5" fill="#6cc3e8" stroke="none"/>`;
+  const up=w[3]===4,vb=up?r-.5:bt;
+  if(up)rv=`<rect x="0" y="${r-.5}" width="${c}" height=".5" fill="#6cc3e8" stroke="none"/>`;
   for(let y=w[2];y<=w[3];y++)L(l,Y(y),rt,Y(y));
   for(let x=w[0];x<=w[1];x++){
     if(river&&x>0&&x<8){L(X(x),top,X(x),Y(4));L(X(x),Y(5),X(x),bt)}
-    else L(X(x),w[2]===5?.5:top,X(x),bt)}
+    else L(X(x),w[2]===5?.5:top,X(x),vb)}
   if(w[0]<=3&&w[1]>=5&&w[2]<=7&&w[3]===9){
     s=`<rect x="${X(3)}" y="${Y(7)}" width="2" height="2" fill="#ffe9bd"/>`+s;
     L(X(3),Y(7),X(5),Y(9));L(X(5),Y(7),X(3),Y(9))}
-  return`<div class="bd" id="bd" style="width:min(100%,${c*92}px,calc((100dvh - 330px)*${c/r}));min-width:min(100%,260px);aspect-ratio:${c}/${r}"><svg viewBox="0 0 ${c} ${r}" fill="none" stroke="#8a5524" stroke-width=".035" aria-hidden="true">${rv}${s}</svg>${inner}</div>`;
+  if(w[0]<=3&&w[1]>=5&&w[2]===0){
+    s=`<rect x="${X(3)}" y="${Y(0)}" width="2" height="2" fill="#ffe9bd"/>`+s;
+    L(X(3),Y(0),X(5),Y(2));L(X(5),Y(0),X(3),Y(2))}
+  return`<div class="bd" id="bd" style="width:min(100%,${c*92}px,calc((100dvh - 345px)*${c/r}));min-width:min(100%,260px);aspect-ratio:${c}/${r}"><svg viewBox="0 0 ${c} ${r}" fill="none" stroke="#8a5524" stroke-width=".035" aria-hidden="true">${rv}${s}</svg>${inner}</div>`;
 }
 const pos=(w,x,y,k=.94)=>{const c=w[1]-w[0]+1,r=w[3]-w[2]+1;return`left:${(x-w[0]+.5)/c*100}%;top:${(y-w[2]+.5)/r*100}%;width:${k/c*100}%;aspect-ratio:1`};
 const dots=(w,ms,h)=>ms.map(([a,b,f])=>`<button class="c dot${f?' hit':''}${h&&h[0]===a&&h[1]===b?' hint':''}" style="${pos(w,a,b)}" data-a="go:${a},${b}" aria-label="Đi tới ô này"></button>`).join('');
+
+/* ---------- Bàn cờ và luật ----------
+   set: [quân, màu, cột, hàng]; mv: các nước đi [cột,hàng,cột,hàng]; hl: vùng tô [cột,hàng,cột,hàng]; x: ô cấm */
+const FULL=[0,8,0,9],TOP=[2,6,0,4],BACK=['R','N','B','A','K','A','B','N','R'];
+const OPEN=[...BACK.flatMap((t,i)=>[[t,'k',i,0],[t,'r',i,9]]),...[1,7].flatMap(x=>[['C','k',x,2],['C','r',x,7]]),...[0,2,4,6,8].flatMap(x=>[['P','k',x,3],['P','r',x,6]])];
+const RULES=[
+ {g:'Bàn cờ',n:'Bàn cờ',w:FULL,set:[],pts:1,d:'Đây là bàn cờ tướng. Quân cờ đứng ở chỗ các đường gặp nhau, không đứng trong ô.'},
+ {g:'Bàn cờ',n:'Con sông',w:FULL,set:[],hl:[[0,4,8,5]],d:'Ở giữa bàn cờ có con sông. Bên này là quân đỏ, bên kia là quân đen.'},
+ {g:'Bàn cờ',n:'Cung Tướng',w:FULL,set:[['K','k',4,0],['K','r',4,9]],hl:[[3,0,5,2],[3,7,5,9]],d:'Ô có hai đường chéo là cung, là nhà của Tướng. Tướng và Sĩ luôn ở trong cung.'},
+ {g:'Bàn cờ',n:'Xếp quân',w:FULL,set:OPEN,name:1,d:'Mỗi bên có mười sáu quân, xếp như thế này. Con chạm vào quân nào, quân đó sẽ nói tên.'},
+ {g:'Luật',n:'Thay phiên nhau',w:FULL,set:OPEN,mv:[[7,7,4,7],[7,0,6,2]],d:'Quân đỏ đi trước, rồi tới quân đen. Mỗi bạn đi một nước rồi chờ tới lượt.'},
+ {g:'Luật',n:'Ăn quân',w:W1,set:[['R','r',0,8],['P','k',3,8]],mv:[[0,8,3,8]],d:'Đi tới chỗ quân của bạn thì được ăn quân đó, và đứng vào chỗ của nó.'},
+ {g:'Luật',n:'Cản chân Mã',w:W1,set:[['N','r',2,8],['P','r',2,7]],x:[[1,6],[3,6]],d:'Có quân đứng sát chặn đường thì Mã không nhảy về phía đó được.'},
+ {g:'Luật',n:'Cản mắt Tượng',w:WB,set:[['B','r',2,9],['P','r',3,8]],x:[[4,7]],d:'Có quân đứng giữa đường chéo thì Tượng không đi đường đó được.'},
+ {g:'Luật',n:'Chiếu Tướng',w:TOP,set:[['K','k',4,0],['R','r',2,3]],mv:[[2,3,4,3]],end:[[4,0,4,3]],d:'Khi một quân sắp ăn được Tướng, đó là chiếu Tướng. Con nhớ nói: Chiếu Tướng!'},
+ {g:'Luật',n:'Cứu Tướng: chạy',w:TOP,set:[['K','k',4,0],['R','r',4,3]],mv:[[4,0,3,0]],d:'Bị chiếu thì phải cứu Tướng ngay. Cách một: Tướng chạy sang chỗ khác.'},
+ {g:'Luật',n:'Cứu Tướng: che',w:TOP,set:[['K','k',4,0],['A','k',3,0],['R','r',4,3]],mv:[[3,0,4,1]],d:'Cách hai: đưa một quân ra che cho Tướng.'},
+ {g:'Luật',n:'Cứu Tướng: ăn',w:TOP,set:[['K','k',4,0],['R','k',6,3],['R','r',4,3]],mv:[[6,3,4,3]],d:'Cách ba: ăn luôn quân đang chiếu.'},
+ {g:'Luật',n:'Hai Tướng',w:[2,6,0,9],set:[['K','k',4,0],['K','r',4,9],['P','r',4,4]],mv:[[4,4,5,4]],end:[[4,0,4,9]],bad:1,d:'Hai Tướng không được nhìn thẳng nhau. Quân đứng giữa không được bước ra.'},
+ {g:'Luật',n:'Chiếu hết là thắng',w:TOP,set:[['K','k',4,0],['R','r',2,1],['R','r',6,3]],mv:[[6,3,6,0]],end:[[3,0,5,1]],d:'Tướng bị chiếu mà không còn cách nào cứu, đó là chiếu hết. Bên chiếu hết là thắng.'},
+ {g:'Luật',n:'Hết nước đi là thua',w:TOP,set:[['K','k',3,0],['R','r',4,3],['R','r',6,3]],mv:[[6,3,6,1]],x2:[[4,0],[3,1]],d:'Không bị chiếu, nhưng tới lượt mà không còn nước nào đi được thì cũng thua.'}
+];
+const rect=(w,[a,b,c,d],pad=.45)=>{const C=w[1]-w[0]+1,R=w[3]-w[2]+1;return`left:${Math.max(0,a-w[0]+.5-pad)/C*100}%;top:${Math.max(0,b-w[2]+.5-pad)/R*100}%;width:${(c-a+2*pad)/C*100}%;height:${(d-b+2*pad)/R*100}%`};
+const men=(w,set,tap)=>set.map(([t,c,x,y],i)=>`<${tap?'button data-a="nm:'+t+'"':'span'} class="c" data-i="${i}" style="${pos(w,x,y,.92)}" aria-label="${P[t].n}">${pc(t,c)}</${tap?'button':'span'}>`).join('');
+const cross=(w,l)=>l.map(q=>`<span class="c x" style="${pos(w,...q)}">✕</span>`).join('');
+A.rules=()=>{let h='',g='';RULES.forEach((q,i)=>{if(q.g!==g){g=q.g;h+=`<h2>${g==='Luật'?'Luật chơi':g}</h2>`}h+=`<button class="li" data-a="rule:${i}">${q.n}</button>`});
+  show(hd('Bàn cờ và luật',`${RULES.length} bài`)+`<div class="menu" style="gap:12px"><button class="mb" data-a="rule:0">${pc('K')}<span>Học từ đầu<small>Nghe và xem quân đi mẫu</small></span></button><button class="mb go" data-a="quiz">${pc('N')}<span>Đố vui<small>6 câu về bàn cờ và luật</small></span></button></div><div class="lst">${h}</div>`);say('Con học bàn cờ và luật chơi nhé')};
+A.rule=v=>{const i=+v,q=RULES[i],w=q.w;
+  let pts='';if(q.pts)for(const[x,y]of[[1,2],[4,3],[7,2],[2,6],[6,6],[4,8],[0,5],[8,9]])pts+=`<span class="c pt" style="${pos(w,x,y)}"></span>`;
+  show(hd(q.n,`${i+1}/${RULES.length}`,'rules')+`<div class="say"><button data-a="again">🔊 ${q.d}</button></div><div id="wrap"></div>
+  <div class="row">${i?`<button class="ib" data-a="rule:${i-1}" aria-label="Bài trước">◀️</button>`:''}${i+1<RULES.length?`<button class="cta" data-a="rule:${i+1}">Tiếp ▶</button>`:'<button class="cta" data-a="quiz">Đố vui ▶</button>'}</div>`,
+  {nm(t){say(P[t].n)}});
+  const wrap=document.getElementById('wrap');
+  const mark=l=>(l||[]).map(z=>`<span class="hl" style="${rect(w,z)}"></span>`).join('');
+  const play=()=>{wrap.innerHTML=board(w,mark(q.hl)+pts+men(w,q.set,q.name)+cross(w,q.x||[]));if(!q.mv)return;
+    const bd=wrap.firstChild,cur=q.set.map(m=>[m[2],m[3]]);
+    q.mv.forEach((m,k)=>later(()=>{const a=cur.findIndex(c=>c&&c[0]===m[0]&&c[1]===m[1]),b=cur.findIndex(c=>c&&c[0]===m[2]&&c[1]===m[3]),e=bd.querySelector(`[data-i="${a}"]`);
+      e.style.zIndex=3;e.style.cssText+=pos(w,m[2],m[3],.92);cur[a]=[m[2],m[3]];
+      if(b>=0){cur[b]=null;bd.querySelector(`[data-i="${b}"]`).classList.add('eat')}},1300+k*1300));
+    const t=1300*q.mv.length+600;
+    later(()=>bd.insertAdjacentHTML('beforeend',mark(q.end)+cross(w,q.x2||[])+(q.bad?cross(w,[[4,2]]):'')),t);later(play,t+3200)};
+  play();fx.tap();say(q.d)};
+/* Đố vui: chạm vào một vùng trên bàn, mỗi câu một lần */
+const cell=(x,y)=>[x,y,x,y];
+const QUIZ=[
+ {q:'Con sông ở đâu?',w:FULL,set:[],o:[[0,4,8,5],[3,0,5,2],[3,7,5,9]],y:'Đây là con sông.'},
+ {q:'Nhà của Tướng đỏ ở đâu?',w:FULL,set:[['K','r',4,9],['K','k',4,0]],o:[[3,7,5,9],[3,0,5,2],[0,4,8,5]],y:'Đây là cung của Tướng đỏ.'},
+ {q:'Bên nào được đi trước?',w:FULL,set:OPEN,o:[[0,6,8,9],[0,0,8,3]],y:'Quân đỏ đi trước.'},
+ {q:'Quân nào đang chiếu Tướng đen?',w:TOP,set:[['K','k',4,0],['R','r',4,3],['N','r',2,4],['C','r',6,2]],o:[cell(4,3),cell(2,4),cell(6,2)],y:'Quân Xe đang chiếu Tướng.'},
+ {q:'Tướng đen chạy đi đâu thì an toàn?',w:TOP,set:[['K','k',4,0],['R','r',4,3],['R','r',5,4]],o:[cell(3,0),cell(5,0),cell(4,1)],y:'Tướng chạy vào đây thì không bị ăn.'},
+ {q:'Quân nào đang cản chân Mã?',w:W1,set:[['N','r',2,8],['P','r',2,7],['P','k',4,6],['P','k',0,5]],o:[cell(2,7),cell(4,6),cell(0,5)],y:'Quân Tốt này đứng sát trước mặt Mã.'}
+];
+A.quiz=()=>{const qs=shuffle(QUIZ);let i=0,ok=0;
+  const ask=()=>{if(i>=qs.length)return finish(ok>=4,ok>=6?3:ok>=5?2:1,`Con đúng ${ok} trên ${qs.length} câu`,'K','quiz');
+    const q=qs[i];let done=false;
+    show(hd('Đố vui',`${i+1}/${qs.length}`,'rules')+`<div class="say"><button data-a="again">🔊 ${q.q}</button></div>`+board(q.w,men(q.w,q.set)+shuffle(q.o.map((z,k)=>[z,k])).map(([z,k])=>`<button class="z" data-a="z:${k}" style="${rect(q.w,z,.5)}" aria-label="Lựa chọn"></button>`).join('')),
+    {z(v){if(done)return;done=true;const good=v==='0';document.querySelectorAll('.z').forEach(b=>b.classList.add(b.dataset.a==='z:0'?'yes':'no'));
+      if(good){ok++;fx.good()}else fx.bad();say((good?'Đúng rồi! ':'Chưa đúng. ')+q.y);i++;later(ask,good?2600:3800)}});
+    say(q.q)};ask()};
+
+/* ---------- Chiếu hết: đỏ đi một nước là thắng ----------
+   Mỗi thế là chuỗi 3 ký tự một quân: chữ (HOA = đỏ), cột, hàng. Mọi thế đều có đúng một nước thắng. */
+const BANK=[
+ 'k51K49R24 k31K48R86 k31K48R27a30 k30K48R84r76 k50K48R14b20 k52K49R35b60 k51K49R86b24 k52K48R34r25 k32K49R40b64 k50K49R82r37 k31K49R64b02 k51K49R77p17 k50K48R05P21a32 k32K49R07b60p38 k50K49R32p03b64 k51K48R13b20P06 k30K48R46P05c37 k50K49R22a52p04 k50K49R85A57p04 k30K49R83c18b02 k51K48R05A57b60 k32K49R17b20P82 k30K48R06b20B69 k30K49R53p16r57 k50K48R72p84P12p65 k30K49R42a50P01a32 k52K49R27p86A59p36 k30K49R87b20b02c69 k30K48R42p23B29p04 k52K49R88B69a32A39 k31K48R75p87B25A59 k50K49R88P05p06p87 k51K49R85p67a32B25 k50K49R12B69p84A59 k31K49R24a50p04p86 k32K48R08P02a50P65B07 k50K48R32r84p16n04b20 k50K49R63p66a30B69P72 k52K49R10P63p37P65A39 k52K49R05P22a41b24P63 k30K49R88p18b02P23B65 k52K48R70a30b82p65A57 k31K48R53c34P01p15p65 k50K49R15p84c09P13A59 k30K49R23P85b24P04A59 k30K48R12B07p28P33P51 k52K49R23A37b24P12p83 k30K49R38p17P54b20a32 k50K48R03c28P66a30b64A37 k32K48R25B07A37A39p84b64 k30K49R63a52A39A57a50r15 k50K49R12P02p83b24b64A59 k50K49R23b64b02p87p08n12 k50K48R82p16B07A37r63n23 k31K48R74b20c06P65p84P25 k50K49R67p84b60p05B07b82 k30K49R73p05a52a50r06b20 k31K49R16B29b82P65a52a50 k30K49R45c15P82p26A37n87 k50K48R46P74b64A57c08a30 k51K48R74a50a32n57c66A59 k52K49R04B25c02a32P01B65 k51K48R33n88b60P26a50b20'.split(' '),
+ 'k50K39R11R34p15 k50K39R61R26c55 k31K59R43R65b60 k40K39R51R73c82 k32K59R46R24b64 k50K39R48R77b20 k51K49R42R43A48 k50K39R31R07b82 k40K39R81R05n59 k40K39R21R19p06 k52K39R48R68p36 k40K49R71R65A39p47 k30K59R01R18c35a32 k30K59R46R22c83n63 k50K49R61R07r84a52 k50K39R81R69b20a30 k40K59R01R86r38p37 k52K49R41R32c42b82 k30K59R21R88p64A37 k52K39R47R28b02A59 k40K39R21R67b60r13 k30K49R81R07a32a50 k51K49R72R69A57a50 k52K39R41R00b60r83 k40K59R11R24p84p55 k50K59R11R02r86a52B29 k31K39R47R05P65a50A37 k40K59R61R19b24c88a52 k51K59R42R65p44B47p55 k40K49R61R76P46b02B87 k30K59R61R82P04p64a32 k51K59R43R15c08A57P26 k40K39R51R17P25a52p04 k50K39R31R76c35P66p64 k50K39R11R25n29P05B07 k31K39R62R17P43c55p36a30 k50K59R41R42a52p15P43b02 k31K59R44R73p47a52b64b20 k50K49R01R37b60b64P86c24 k40K59R31R83P54a30p43a52 k40K59R71R61a52a32b60b64 k40K49R21R04n43r87p44c08 k52K49R46R08r26P02p16a32 k40K49R01R63n09P22p67B47 k30K49R01R80a50B07p05b82 k40K39R11R25P45r04a52c19'.split(' '),
+ 'k50K49C52C24 k50K49C57C83 k30K49C36C72 k50K49C57C68 k50K49C56C77 k50K49C56C48 k30K49C37C63 k50K49C52C46 k50K49C58C37 k50K49C56C33 k50K49C53C64 k50K49C56C15B29 k50K49C56C42a30 k50K49C53C82B25 k50K49C58C74b60 k50K49C53C32P21 k50K49C54C65b64a30 k40K59C47C18a30a50 k40K39C46C12a30a50 k40K39C48C07a30a50 k40K49C48C67a30a50 k40K39C43C32a30a50 k40K59C42C17a30a50 k40K39C42C75a30a50 k40K39C46C59a30a50 k40K59C43C66a30a50 k40K49C48C13a30a50 k40K39C43C08a30a50 k40K49C47C33a30a50 k40K59C43C09a30a50 k40K39C48C57a30a50 k40K59C43C05a30a50 k40K49C48C86a30a50P11 k40K39C47C84a30a50P26 k40K39C48C74a30a50p67 k40K59C43C38a30a50B29 k40K49C47C02a30a50r62 k40K59C44C52a30a50n15 k40K39C48C65a30a50p84 k40K39C46C73a30a50P74 k40K39C47C86a30a50b20P21 k40K39C42C87a30a50B69p84 k40K49C42C68a30a50A57n12 k40K59C45C64a30a50n39p65 k40K49C45C78a30a50p04n32 k40K39C42C03a30a50c86b20 k40K59C43C22a30a50P23P46 k40K49C44C63a30a50B07B87 k40K59C44C19a30a50c34P33 k40K49C47C55a30a50b02A37 k40K59C46C38a30a50c53P72 k40K39C42C75a30a50p26A37 k40K39C48C12a30a50B07p28P33 k40K39C43C82a30a50p64B69n05 k40K39C43C67a30a50P02B25b24 k40K49C45C68a30a50c18b82P71 k40K59C46C74a30a50r07p83p63 k40K39C46C84a30a50B87b20P72 k40K59C45C29a30a50n05b64b24c03 k40K39C47C03a30a50b20p65n12b64 k40K49C45C77a30a50P74b64A48P03 k40K59C42C35a30a50c85P14b60p04 k40K49C43C64a30a50p16b20P63p47 k40K49C44C33a30a50p55P14A48P83'.split(' '),
+ 'k40K39N60C84 k30K49N32C87 k40K49N42C73 k50K39N52C46 k41K49N43C67 k41K49N43C66 k31K39N33C25 k40K59N42C87 k50K59N52C74 k51K49N53C28 k30K39N32C73 k30K49N32C28 k41K59N51C47 k50K39N52C88 k30K39N32C26 k50K39N52C27 k40K39N63C44 k40K39N42C13n54 k50K59N52C04a41 k50K59N52C17A39 k51K39N53C68p36 k31K39N33C47p63 k40K59N42C56b24 k41K59N21C02b24 k50K59N64C57A48b42 k30K39N32C18b64P54 k31K39N54C34n25b82 k30K39N32C03p77A59 k30K49N32C19b60a52 k50K49N52C45B87b24 k51K49N53C69B47A48 k40K59N60C77A39A48 k50K49N52C87P64p68 k50K39N52C03b82r06 k30K49N32C44A37r76 k51K39N53C34b60b82 k30K49N32C64r75B29 k50K39N52C06a30b20 k50K39N52C24n02b82 k40K49N42C04b20c19 k40K49N42C74b02c29 k30K59N32C23a50p24n57 k40K59N42C05P63n13b20 k50K49N40C57b60b24p35 k41K49N43C56a32B25a50 k40K39N42C14b02B07P65 k51K49N53C48P84r13n72 k50K49N30C19c38B29A39 k30K49N32C18A57B29n78p06 k50K59N52C04B25c02a32P01 k50K59N52C13p76p63a41P02 k50K39N52C47P44p04p75P21 k51K39N53C34b60B07b20a32 k40K39N42C26B25b64b82p47 k50K49N52C86A37B47a41c62 k40K59N20C01n44a52a32B25 k50K39N52C16p43b64b24p83'.split(' '),
+ 'k40a41K59C47P43R53 k40a41K38C44p43R32 k40a41K59C47n42R57 k40a41K39C46P44R36 k40a41K58C47P43R53A39 k40a41K38C44b42R31P45 k40a41K59C46P43R54p24 k40a41K38C44p43R33A39 k40a41a50K39C47p43R35 k40a41a30K39C47b42R31 k40a41a50K59C47P44R57 k40a41K39C45b42R31P21 k40a41K39C44b42R36r06 k40a41a50K59C46b42R51 k40a41a30K39C44P43R34 k40a41K59C46p43R54p28 k40a41a30K39C47P43R33c24 k40a41a30K58C44n42R53b20 k40a41a30K39C46b42R34b64 k40a41a30K59C44b42R55r28 k40a41a50K59C45b42R55B69 k40a41K39C43n42R35b02r45 k40a41K59C47b42R58c77A48 k40a41K59C43b42R58p24r45 k40a41a30K38C46p43R37b20 k40a41a30K59C46b42R54p26 k40a41a30K59C47P43R55B25c26 k40a41K38C46P44R36n18B69P72 k40a41a50K39C43b42R38r23p45 k40a41K59C43b42R52n05b24P86 k40a41a30K58C45p43R57B87b20 k40a41a50K59C45n42R52B47p75 k40a41K59C47P44R58r06b02n22 k40a41K59C46n42R57p63P23B69 k40a41a30K59C46n42R56p38B29 k40a41a50K59C45b42R51n49r29P31 k40a41a30K39C45b42R32r54p64n46 k40a41a30K38C43n42R36b82A57b24 k40a41a50K38C43n42R32b20c63r07 k40a41a50K59C47n42R58b02P13c36'.split(' ')
+];
+const KIEU=[
+ {n:'Đối diện tiếu',m:3,e:'K',s:'Tướng đỏ giữ cửa giữa',d:'Tướng đỏ đứng ở giữa để chặn đường. Xe chiếu một cái là Tướng đen hết chỗ chạy.'},
+ {n:'Hai Xe',e:'R',s:'Hai Xe cùng dồn Tướng',d:'Một Xe chặn đường, Xe kia chiếu. Tướng đen không chạy đi đâu được.'},
+ {n:'Hai Pháo',e:'C',s:'Hai Pháo đứng thẳng hàng',d:'Hai Pháo đứng thẳng hàng với Tướng. Pháo sau nhảy qua Pháo trước để chiếu.'},
+ {n:'Mã và Pháo',m:1,e:'N',s:'Pháo đứng sau Mã',d:'Mã đứng thẳng trước Tướng, cách một ô. Pháo đứng sau Mã để chiếu.'},
+ {n:'Khóa cửa cung',e:'A',s:'Pháo giữ giữa, Xe xuống đáy',d:'Pháo giữ ở giữa, Tướng đỏ đỡ cho Xe. Xe đi xuống đáy là thắng.'}
+];
+const unpack=(s,m)=>s.match(/.../g).map(q=>[q[0].toUpperCase(),q[0]===q[0].toUpperCase()?'r':'k',m?8-q[1]:+q[1],+q[2]]);
+const mateBoard=(b,extra='',tap=true)=>board(ALL,extra+b.map((m,i)=>`<${tap&&m[1]==='r'?`button data-a="sel:${i}"`:'span'} class="c" data-i="${i}" style="${pos(ALL,m[2],m[3],.94)}" aria-label="${P[m[0]].n}">${pc(m[0],m[1])}</${tap&&m[1]==='r'?'button':'span'}>`).join(''));
+/* Cho quân i đi tới (x,y) trên bàn đang hiện */
+const slide=(b,i,x,y)=>{const bd=document.getElementById('bd'),e=bd.querySelector(`[data-i="${i}"]`),j=b.findIndex((m,k)=>k!==i&&m[2]===x&&m[3]===y);
+  bd.querySelectorAll('.dot,.ring').forEach(d=>d.remove());e.style.cssText=pos(ALL,x,y,.94)+';z-index:3';
+  if(j>=0){bd.querySelector(`[data-i="${j}"]`).classList.add('eat');fx.eat()}else fx.tap()};
+const ring=(b,i)=>`<span class="c ring" style="${pos(ALL,b[i][2],b[i][3],1.12)}"></span>`;
+const caught=t=>`<span class="c ring caught" style="${pos(ALL,t[2],t[3],1.12)}"></span>`;
+const kAt=(b,c)=>b.find(m=>m[0]==='K'&&m[1]===c);
+
+A.mates=()=>{show(hd('Chiếu hết',`⭐ ${S.stars}`)+`<div class="menu" style="gap:12px">${KIEU.map((k,i)=>`<button class="mb" data-a="demo:${i}">${pc(k.e)}<span>${i+1}. ${k.n}<small>${k.s}</small></span></button>`).join('')}
+  <button class="mb go" data-a="mate:9">${pc('K','k')}<span>Trộn lẫn<small>Đủ các kiểu, mỗi lần mỗi khác</small></span></button></div>`);say('Con chọn một kiểu chiếu hết nhé')};
+
+/* Xem mẫu: quân tự đi nước thắng, lặp lại */
+A.demo=v=>{const p=+v,k=KIEU[p],b=unpack(BANK[p][k.m||0]),w=wins(b)[0];
+  show(hd(k.n,'Mẫu','mates')+`<div class="say"><button data-a="again">🔊 ${k.d}</button></div><div id="wrap"></div><div class="row"><button class="cta" data-a="mate:${p}">Chơi ▶</button></div>`);
+  const run=()=>{const wr=document.getElementById('wrap');wr.innerHTML=mateBoard(b,'',false);
+    later(()=>wr.firstChild.insertAdjacentHTML('beforeend',ring(b,w[0])),900);
+    later(()=>slide(b,...w),2000);
+    later(()=>{const t=kAt(b,'k');wr.firstChild.insertAdjacentHTML('beforeend',caught(t))},2900);
+    later(run,6200)};
+  run();fx.tap();say(k.d)};
+
+/* Chọn 5 thế: dễ trước khó sau, ưu tiên thế từng sai, tránh thế vừa gặp */
+const pickMates=p=>{const seen=S.seen||(S.seen=[]),miss=S.miss||(S.miss=[]),out=[],used=new Set();
+  const add=(q,i,m)=>{const id=q+'-'+i;if(used.has(id)||!BANK[q]||!BANK[q][i])return false;used.add(id);out.push([q,i,m]);return true};
+  for(const id of shuffle(miss)){if(out.length>=2)break;const[q,i]=id.split('-').map(Number);if(p===9||q===p)add(q,i,Math.random()<.5)}
+  const ps=p===9?shuffle([0,1,2,3,4]):[p,p,p,p,p];
+  for(let n=0,g=0;out.length<5&&g<300;g++){const q=ps[n%5],L=BANK[q].length,part=[0,0,1,1,2][n%5],i=Math.floor((part+Math.random())*L/3);
+    if(g<200&&seen.includes(q+'-'+i))continue;if(add(q,i,Math.random()<.5))n++}
+  out.sort((a,b)=>BANK[a[0]][a[1]].length-BANK[b[0]][b[1]].length);
+  S.seen=[...out.map(o=>o[0]+'-'+o[1]),...seen].slice(0,70);save();return out};
+A.mate=v=>{const p=+v,qs=pickMates(p);let n=0,ok=0,hints=0;
+  const ask=()=>{
+    if(n>=qs.length)return finish(ok>=3,ok>=5&&!hints?3:ok>=4?2:1,`Con thắng ${ok} trên ${qs.length} thế`,'K','mate:'+v);
+    const[q,i,m]=qs[n],id=q+'-'+i,b=unpack(BANK[q][i],m),sol=wins(b)[0];let sel=-1,busy=false,hint=0;
+    const task='Con đi một nước để chiếu hết Tướng đen';
+    show(hd(p===9?'Chiếu hết':KIEU[p].n,`${n+1}/${qs.length}`,'mates')+`<div class="say"><button data-a="again">🔊 ${task}</button></div><div id="wrap"></div>
+    <div class="row"><button class="ib" data-a="hint" aria-label="Gợi ý">💡</button></div>`,
+    {sel(z){if(busy)return;sel=+z;fx.tap();if(!hint)say(P[b[sel][0]].n);draw()},
+     hint(){if(busy)return;if(!hint)hints++;hint++;if(hint>1)sel=sol[0];draw();say(hint>1?'Con đi vào chỗ màu vàng':'Con thử quân đang sáng nhé')},
+     go(z){if(busy||sel<0)return;const[x,y]=z.split(',').map(Number);if(!legalOf(b,sel).some(c=>c[0]===x&&c[1]===y))return;busy=true;
+       slide(b,sel,x,y);const a=play1(b,sel,x,y),bd=document.getElementById('bd'),miss=S.miss.filter(o=>o!==id);
+       if(lost(a,'k')){ok++;S.miss=miss;save();const t=kAt(a,'k');
+         later(()=>{bd.insertAdjacentHTML('beforeend',caught(t));fx.good();say('Chiếu hết! Con thắng rồi!')},450);n++;return later(ask,2900)}
+       S.miss=[id,...miss].slice(0,20);save();const chk=inCheck(a,'k');
+       /* Cho thấy Tướng đen thoát bằng cách nào, rồi chỉ nước đúng */
+       later(()=>{fx.bad();say(chk?'Chiếu rồi, nhưng Tướng đen vẫn thoát được.':'Nước này chưa chiếu được Tướng.');
+         if(chk){const r=allLegal(a,'k'),kk=a.indexOf(kAt(a,'k')),e=r.find(c=>c[0]===kk)||r[0];
+           const wr=document.getElementById('wrap');wr.innerHTML=mateBoard(a,'',false);later(()=>slide(a,...e),900)}},500);
+       later(()=>{document.getElementById('wrap').innerHTML=mateBoard(b,'',false)+'';document.getElementById('bd').insertAdjacentHTML('beforeend',ring(b,sol[0]));say('Nước đúng là đây.')},3900);
+       later(()=>slide(b,...sol),5100);
+       later(()=>{const t=kAt(b,'k');document.getElementById('bd').insertAdjacentHTML('beforeend',caught(t))},5800);
+       n++;later(ask,7600)}});
+    const draw=()=>{document.getElementById('wrap').innerHTML=mateBoard(b);const bd=document.getElementById('bd');
+      if(hint&&sel!==sol[0])bd.insertAdjacentHTML('beforeend',ring(b,sol[0]));
+      if(sel>=0){bd.querySelector(`[data-i="${sel}"]`).classList.add('on');bd.insertAdjacentHTML('beforeend',dots(ALL,legalOf(b,sel).map(c=>[...c,b.some(m=>m[1]==='k'&&m[2]===c[0]&&m[3]===c[1])]),hint>1&&sel===sol[0]?[sol[1],sol[2]]:null))}};
+    draw();say(n?'Thế mới đây. Chiếu hết Tướng đen nhé.':task+'.')};
+  ask()};
 
 /* ---------- 1. Làm quen ---------- */
 A.learn=v=>{const i=(+v+7)%7,t=ORDER[i],p=P[t],w=t==='B'?WB:t==='P'?WP:t==='A'||t==='K'?WK:[0,4,5,9],[x,y]=LEARN[t];
