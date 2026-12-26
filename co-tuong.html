@@ -41,6 +41,9 @@ h1{margin:0;font-size:clamp(25px,7vw,40px);font-weight:800;line-height:1.1;text-
 .pick{display:grid;grid-template-columns:repeat(2,minmax(0,170px));gap:20px;justify-content:center;margin:auto}
 .pick button,.sel button{background:none;padding:0}
 .pick .no{opacity:.25}.pick .yes{animation:hop .5s 3}
+.bad{opacity:.55;filter:grayscale(.6)}.bd .z.bad{border:4px solid #d3180b;opacity:.7;filter:none}
+.lvs{display:grid;grid-template-columns:repeat(2,minmax(0,190px));gap:16px;justify-content:center;margin:auto}
+.lvb{background:#fff;border-radius:26px;padding:14px 8px;box-shadow:0 7px 0 #5cae9f}.lvb b{display:block;font-size:52px;line-height:1.1}.lvb span{font-size:22px}.lvb.nxt{background:#ffd34d}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,120px));gap:10px;justify-content:center;margin:auto}
 .cards button{aspect-ratio:1;border-radius:20px;background:#1f7a6d;padding:4px;box-shadow:0 5px 0 #0f4f46}
 .cards .pw{visibility:hidden}.cards .up{background:#fff}.cards .up .pw{visibility:visible}.cards .ok{background:#ffd34d}
@@ -256,6 +259,20 @@ function board(w,inner){
 const pos=(w,x,y,k=.94)=>{const c=w[1]-w[0]+1,r=w[3]-w[2]+1;return`left:${(x-w[0]+.5)/c*100}%;top:${(y-w[2]+.5)/r*100}%;width:${k/c*100}%;aspect-ratio:1`};
 const dots=(w,ms,h)=>ms.map(([a,b,f])=>`<button class="c dot${f?' hit':''}${h&&h[0]===a&&h[1]===b?' hint':''}" style="${pos(w,a,b)}" data-a="go:${a},${b}" aria-label="Đi tới ô này"></button>`).join('');
 
+/* ---------- Khung câu hỏi: không tự qua câu, có Câu trước / Xem lại / Tiếp ---------- */
+const ft=(i,done,x='')=>`${i?'<button class="ib" data-a="prev" aria-label="Câu trước">◀️</button>':''}${x}${done?'<button class="ib" data-a="rep" aria-label="Xem lại">👀</button><button class="cta" data-a="next">Tiếp ▶</button>':''}`;
+const setFt=h=>{document.getElementById('ft').innerHTML=h};
+/* draw(i,nav) vẽ câu i; end(đã tính sao chưa, xem lại từ đầu) */
+function steps(n,draw,end){let i=0,fin=false;const go=()=>draw(i,nav),nav={prev(){if(i){i--;go()}},next(){if(i+1<n){i++;return go()}const f=fin;fin=true;end(f,()=>{i=0;go()})}};go()}
+/* Câu đố chọn một lần. o.qs: {t: đáp án, ask, ...}; o.body(q); o.el(v): nút của lựa chọn v; o.tell(q,v) */
+function choice(o){const ans=[];
+  steps(o.qs.length,(i,nav)=>{const q=o.qs[i];
+    const mark=()=>{document.querySelectorAll('[data-a^="ans:"]').forEach(b=>{const v=b.dataset.a.slice(4);b.classList.remove('yes','no','bad');void b.offsetWidth;b.classList.add(v===q.t?'yes':v===ans[i]?'bad':'no')});setFt(ft(i,true))};
+    show(hd(o.title,`${i+1}/${o.qs.length}`,o.back)+`<div class="say"><button data-a="again">🔊 ${q.ask}</button></div>${o.body(q)}<div class="row" id="ft">${ft(i,false)}</div>`,
+    {...nav,ans(v){if(ans[i]!==undefined)return;ans[i]=v;(v===q.t?fx.good:fx.bad)();mark();say(o.tell(q,v))},rep(){mark();say(q.ask+' '+o.tell(q,q.t).replace('Đúng rồi! ',''))}});
+    if(ans[i]!==undefined)mark();say(q.ask)},
+  (f,rev)=>o.end(ans.filter((v,i)=>v===o.qs[i].t).length,f?0:undefined,rev))}
+
 /* ---------- Bàn cờ và luật ----------
    set: [quân, màu, cột, hàng]; mv: các nước đi [cột,hàng,cột,hàng]; hl: vùng tô [cột,hàng,cột,hàng]; x: ô cấm */
 const FULL=[0,8,0,9],TOP=[2,6,0,4],BACK=['R','N','B','A','K','A','B','N','R'];
@@ -307,13 +324,10 @@ const QUIZ=[
  {q:'Tướng đen chạy đi đâu thì an toàn?',w:TOP,set:[['K','k',4,0],['R','r',4,3],['R','r',5,4]],o:[cell(3,0),cell(5,0),cell(4,1)],y:'Tướng chạy vào đây thì không bị ăn.'},
  {q:'Quân nào đang cản chân Mã?',w:W1,set:[['N','r',2,8],['P','r',2,7],['P','k',4,6],['P','k',0,5]],o:[cell(2,7),cell(4,6),cell(0,5)],y:'Quân Tốt này đứng sát trước mặt Mã.'}
 ];
-A.quiz=()=>{const qs=shuffle(QUIZ);let i=0,ok=0;
-  const ask=()=>{if(i>=qs.length)return finish(ok>=4,ok>=6?3:ok>=5?2:1,`Con đúng ${ok} trên ${qs.length} câu`,'K','quiz');
-    const q=qs[i];let done=false;
-    show(hd('Đố vui',`${i+1}/${qs.length}`,'rules')+`<div class="say"><button data-a="again">🔊 ${q.q}</button></div>`+board(q.w,men(q.w,q.set)+shuffle(q.o.map((z,k)=>[z,k])).map(([z,k])=>`<button class="z" data-a="z:${k}" style="${rect(q.w,z,.5)}" aria-label="Lựa chọn"></button>`).join('')),
-    {z(v){if(done)return;done=true;const good=v==='0';document.querySelectorAll('.z').forEach(b=>b.classList.add(b.dataset.a==='z:0'?'yes':'no'));
-      if(good){ok++;fx.good()}else fx.bad();say((good?'Đúng rồi! ':'Chưa đúng. ')+q.y);i++;later(ask,good?2600:3800)}});
-    say(q.q)};ask()};
+A.quiz=()=>choice({title:'Đố vui',back:'rules',qs:shuffle(QUIZ).map(q=>({...q,ask:q.q,t:'0'})),
+  body:q=>board(q.w,men(q.w,q.set)+q.o.map((z,k)=>`<button class="z" data-a="ans:${k}" style="${rect(q.w,z,.5)}" aria-label="Lựa chọn"></button>`).join('')),
+  tell:(q,v)=>(v==='0'?'Đúng rồi! ':'Chưa đúng. ')+q.y,
+  end:(ok,g,rev)=>finish(ok>=4,ok>=6?3:ok>=5?2:1,`Con đúng ${ok} trên 6 câu`,'K','quiz',undefined,g,rev)});
 
 /* ---------- Chiếu hết: đỏ đi một nước là thắng ----------
    Mỗi thế là chuỗi 3 ký tự một quân: chữ (HOA = đỏ), cột, hàng. Mọi thế đều có đúng một nước thắng. */
@@ -363,33 +377,40 @@ const pickMates=p=>{const seen=S.seen||(S.seen=[]),miss=S.miss||(S.miss=[]),out=
     if(g<200&&seen.includes(q+'-'+i))continue;if(add(q,i,Math.random()<.5))n++}
   out.sort((a,b)=>BANK[a[0]][a[1]].length-BANK[b[0]][b[1]].length);
   S.seen=[...out.map(o=>o[0]+'-'+o[1]),...seen].slice(0,70);save();return out};
-A.mate=v=>{const p=+v,qs=pickMates(p);let n=0,ok=0,hints=0;
-  const ask=()=>{
-    if(n>=qs.length)return finish(ok>=3,ok>=5&&!hints?3:ok>=4?2:1,`Con thắng ${ok} trên ${qs.length} thế`,'K','mate:'+v);
-    const[q,i,m]=qs[n],id=q+'-'+i,b=unpack(BANK[q][i],m),sol=wins(b)[0];let sel=-1,busy=false,hint=0;
-    const task='Con đi một nước để chiếu hết Tướng đen';
-    show(hd(p===9?'Chiếu hết':KIEU[p].n,`${n+1}/${qs.length}`,'mates')+`<div class="say"><button data-a="again">🔊 ${task}</button></div><div id="wrap"></div>
-    <div class="row"><button class="ib" data-a="hint" aria-label="Gợi ý">💡</button></div>`,
-    {sel(z){if(busy)return;sel=+z;fx.tap();if(!hint)say(P[b[sel][0]].n);draw()},
-     hint(){if(busy)return;if(!hint)hints++;hint++;if(hint>1)sel=sol[0];draw();say(hint>1?'Con đi vào chỗ màu vàng':'Con thử quân đang sáng nhé')},
-     go(z){if(busy||sel<0)return;const[x,y]=z.split(',').map(Number);if(!legalOf(b,sel).some(c=>c[0]===x&&c[1]===y))return;busy=true;
-       slide(b,sel,x,y);const a=play1(b,sel,x,y),bd=document.getElementById('bd'),miss=S.miss.filter(o=>o!==id);
-       if(lost(a,'k')){ok++;S.miss=miss;save();const t=kAt(a,'k');
-         later(()=>{bd.insertAdjacentHTML('beforeend',caught(t));fx.good();say('Chiếu hết! Con thắng rồi!')},450);n++;return later(ask,2900)}
-       S.miss=[id,...miss].slice(0,20);save();const chk=inCheck(a,'k');
-       /* Cho thấy Tướng đen thoát bằng cách nào, rồi chỉ nước đúng */
-       later(()=>{fx.bad();say(chk?'Chiếu rồi, nhưng Tướng đen vẫn thoát được.':'Nước này chưa chiếu được Tướng.');
-         if(chk){const r=allLegal(a,'k'),kk=a.indexOf(kAt(a,'k')),e=r.find(c=>c[0]===kk)||r[0];
-           const wr=document.getElementById('wrap');wr.innerHTML=mateBoard(a,'',false);later(()=>slide(a,...e),900)}},500);
-       later(()=>{document.getElementById('wrap').innerHTML=mateBoard(b,'',false)+'';document.getElementById('bd').insertAdjacentHTML('beforeend',ring(b,sol[0]));say('Nước đúng là đây.')},3900);
-       later(()=>slide(b,...sol),5100);
-       later(()=>{const t=kAt(b,'k');document.getElementById('bd').insertAdjacentHTML('beforeend',caught(t))},5800);
-       n++;later(ask,7600)}});
-    const draw=()=>{document.getElementById('wrap').innerHTML=mateBoard(b);const bd=document.getElementById('bd');
-      if(hint&&sel!==sol[0])bd.insertAdjacentHTML('beforeend',ring(b,sol[0]));
-      if(sel>=0){bd.querySelector(`[data-i="${sel}"]`).classList.add('on');bd.insertAdjacentHTML('beforeend',dots(ALL,legalOf(b,sel).map(c=>[...c,b.some(m=>m[1]==='k'&&m[2]===c[0]&&m[3]===c[1])]),hint>1&&sel===sol[0]?[sol[1],sol[2]]:null))}};
-    draw();say(n?'Thế mới đây. Chiếu hết Tướng đen nhé.':task+'.')};
-  ask()};
+A.mate=v=>{const p=+v,qs=pickMates(p).map(([q,i,m])=>{const b=unpack(BANK[q][i],m);return{q,id:q+'-'+i,b,sol:wins(b)[0]}}),res=[],hinted=new Set();
+  const task='Con đi một nước để chiếu hết Tướng đen';
+  /* trial: thử lại cho hiểu, không tính vào kết quả */
+  const draw=(i,nav,trial)=>{const{q,id,b,sol}=qs[i],open=trial||!res[i];let sel=-1,busy=!open,hint=0;
+    const wrap=()=>document.getElementById('wrap'),bd=()=>document.getElementById('bd'),add=h=>bd().insertAdjacentHTML('beforeend',h);
+    const paint=()=>{wrap().innerHTML=mateBoard(b,'',!busy);
+      if(hint&&sel!==sol[0])add(ring(b,sol[0]));
+      if(sel>=0){bd().querySelector(`[data-i="${sel}"]`).classList.add('on');add(dots(ALL,legalOf(b,sel).map(c=>[...c,b.some(m=>m[1]==='k'&&m[2]===c[0]&&m[3]===c[1])]),hint>1&&sel===sol[0]?[sol[1],sol[2]]:null))}};
+    const done=()=>setFt(ft(i,true,'<button class="ib" data-a="retry" aria-label="Thử lại">🔄</button>'));
+    /* Đi mẫu nước đúng, bắt đầu sau t mili giây */
+    const teach=t=>{later(()=>{wrap().innerHTML=mateBoard(b,'',false);add(ring(b,sol[0]));say('Nước đúng là đây. Đi quân '+P[b[sol[0]][0]].n+'.')},t);
+      later(()=>slide(b,...sol),t+1500);later(()=>{add(caught(kAt(b,'k')));say('Chiếu hết! '+KIEU[q].d)},t+2300)};
+    /* Đi lại nước của bé: thắng thì khoanh Tướng, sai thì cho thấy Tướng thoát rồi đi mẫu */
+    const after=(mv,first)=>{slide(b,...mv);const a=play1(b,...mv);
+      if(lost(a,'k')){later(()=>{add(caught(kAt(a,'k')));if(first)fx.good();say('Chiếu hết! Con thắng rồi!')},450);return later(done,1100)}
+      const chk=inCheck(a,'k');
+      later(()=>{if(first)fx.bad();say(chk?'Chiếu rồi, nhưng Tướng đen vẫn thoát được.':'Nước này chưa chiếu được Tướng.');
+        if(chk){const l=allLegal(a,'k'),kk=a.indexOf(kAt(a,'k')),e=l.find(c=>c[0]===kk)||l[0];wrap().innerHTML=mateBoard(a,'',false);later(()=>slide(a,...e),900)}},500);
+      teach(3900);later(done,6300)};
+    show(hd(p===9?'Chiếu hết':KIEU[p].n,`${i+1}/${qs.length}`,'mates')+`<div class="say"><button data-a="again">🔊 ${task}</button></div><div id="wrap"></div>
+    <div class="row" id="ft">${ft(i,false,open?'<button class="ib" data-a="hint" aria-label="Gợi ý">💡</button>':'')}</div>`,
+    {...nav,
+     sel(z){if(busy)return;sel=+z;fx.tap();if(!hint)say(P[b[sel][0]].n);paint()},
+     hint(){if(busy)return;if(!trial)hinted.add(i);hint++;if(hint>1)sel=sol[0];paint();say(hint>1?'Con đi vào chỗ màu vàng':'Con thử quân đang sáng nhé')},
+     go(z){if(busy||sel<0)return;const[x,y]=z.split(',').map(Number);if(!legalOf(b,sel).some(c=>c[0]===x&&c[1]===y))return;busy=true;setFt(ft(i,false));
+       const mv=[sel,x,y];if(!trial){const win=lost(play1(b,...mv),'k'),rest=S.miss.filter(o=>o!==id);res[i]={mv,win};S.miss=win?rest:[id,...rest].slice(0,20);save()}
+       after(mv,true)},
+     retry(){draw(i,nav,true)},
+     rep(){draw(i,nav)}});
+    paint();
+    if(open)say(trial?'Con thử lại nhé.':i?'Thế mới đây. Chiếu hết Tướng đen nhé.':task+'.');
+    else{done();if(res[i].win){say('Con xem lại nhé.');teach(1200)}else later(()=>after(res[i].mv,false),1000)}};
+  steps(qs.length,(i,nav)=>draw(i,nav),(f,rev)=>{const ok=res.filter(x=>x.win).length;
+    finish(ok>=3,ok>=5&&!hinted.size?3:ok>=4?2:1,`Con thắng ${ok} trên ${qs.length} thế`,'K','mate:'+v,undefined,f?0:undefined,rev)})};
 
 /* ---------- 1. Làm quen ---------- */
 A.learn=v=>{const i=(+v+7)%7,t=ORDER[i],p=P[t],w=t==='B'?WB:t==='P'?WP:t==='A'||t==='K'?WK:[0,4,5,9],[x,y]=LEARN[t];
@@ -404,34 +425,21 @@ A.learn=v=>{const i=(+v+7)%7,t=ORDER[i],p=P[t],w=t==='B'?WB:t==='P'?WP:t==='A'||
 };
 
 /* ---------- 2. Tìm quân: mỗi câu chỉ chọn một lần ---------- */
-A.find=()=>{const qs=shuffle(ORDER);let i=0,ok=0;
-  const ask=()=>{
-    if(i>=qs.length)return finish(ok>=4,ok>=7?3:ok>=6?2:1,`Con đúng ${ok} trên ${qs.length} câu`,'K','find');
-    const t=qs[i],op=shuffle([t,...shuffle(ORDER.filter(q=>q!==t)).slice(0,3)]),c=Math.random()<.5?'r':'k';let done=false;
-    show(hd('Tìm quân',`${i+1}/${qs.length}`)+`<div class="say"><button data-a="again">🔊 Quân ${P[t].n} đâu?</button></div><div class="pick">${op.map(q=>`<button data-a="ans:${q}" id="o${q}" aria-label="${P[q].n}">${pc(q,c)}</button>`).join('')}</div>`,
-    {ans(v){if(done)return;done=true;const good=v===t;
-      op.forEach(q=>document.getElementById('o'+q).className=q===t?'yes':'no');
-      if(good){ok++;fx.good();say(`Đúng rồi! Quân ${P[t].n}.`)}else{fx.bad();say(`Đó là quân ${P[v].n}. Đây mới là quân ${P[t].n}.`)}
-      i++;later(ask,good?1900:3600)}});
-    say(`Quân ${P[t].n} đâu con?`);
-  };ask()};
+A.find=()=>choice({title:'Tìm quân',back:'home',qs:shuffle(ORDER).map(t=>({t,c:Math.random()<.5?'r':'k',ask:`Quân ${P[t].n} đâu?`,op:shuffle([t,...shuffle(ORDER.filter(q=>q!==t)).slice(0,3)])})),
+  body:q=>`<div class="pick">${q.op.map(o=>`<button data-a="ans:${o}" id="o${o}" aria-label="${P[o].n}">${pc(o,q.c)}</button>`).join('')}</div>`,
+  tell:(q,v)=>v===q.t?`Đúng rồi! Quân ${P[v].n}.`:`Đó là quân ${P[v].n}. Đây mới là quân ${P[q.t].n}.`,
+  end:(ok,g,rev)=>finish(ok>=4,ok>=7?3:ok>=6?2:1,`Con đúng ${ok} trên 7 câu`,'K','find',undefined,g,rev)});
 
 /* ---------- Quân nào hình nấy: 7 câu nhìn quân chọn hình, rồi 7 câu nhìn hình chọn quân.
    Mỗi quân ra một lần đỏ, một lần đen; luôn ẩn hình nhỏ trên quân ---------- */
 const bare=(t,c)=>`<span class="pw nop"><span class="p ${c}"><b lang="zh-Hant">${P[t][c]}</b></span></span>`;
 const em=t=>`<span class="em"><span>${P[t].e}</span></span>`;
 A.pic2=()=>{const col={};shuffle(ORDER).forEach((t,i)=>col[t]=i%2?'r':'k');
-  const qs=[...shuffle(ORDER).map(t=>[1,t,col[t]]),...shuffle(ORDER).map(t=>[2,t,col[t]==='r'?'k':'r'])];let i=0,ok=0;
-  const ask=()=>{
-    if(i>=qs.length)return finish(ok>=8,ok>=13?3:ok>=11?2:1,`Con đúng ${ok} trên ${qs.length} câu`,'B','pic2');
-    const[kind,t,c]=qs[i],op=shuffle([t,...shuffle(ORDER.filter(q=>q!==t)).slice(0,2)]),q=kind===1?`Quân ${P[t].n} là hình nào?`:`Quân nào là ${P[t].n}?`;let done=false;
-    show(hd('Quân và hình',`${i+1}/${qs.length}`)+`<div class="say"><button data-a="again">🔊 ${q}</button></div><div class="big" data-k="${kind}${c}${t}">${kind===1?bare(t,c):em(t)}</div>
-    <div class="tri">${op.map(o=>`<button data-a="ans:${o}" id="o${o}" aria-label="Lựa chọn">${kind===1?em(o):bare(o,c)}</button>`).join('')}</div>`,
-    {ans(v){if(done)return;done=true;const good=v===t;
-      op.forEach(o=>document.getElementById('o'+o).className=o===t?'yes':'no');
-      if(good){ok++;fx.good();say(`Đúng rồi! Quân ${P[t].n}.`)}else{fx.bad();say(`${kind===1?'Đó là hình của quân':'Đó là quân'} ${P[v].n}. Đây mới là ${P[t].n}.`)}
-      i++;later(ask,good?1900:3600)}});
-    say(q)};ask()};
+  const mk=(kind,t)=>({kind,t,c:kind===1?col[t]:col[t]==='r'?'k':'r',ask:kind===1?`Quân ${P[t].n} là hình nào?`:`Quân nào là ${P[t].n}?`,op:shuffle([t,...shuffle(ORDER.filter(q=>q!==t)).slice(0,2)])});
+  choice({title:'Quân và hình',back:'home',qs:[...shuffle(ORDER).map(t=>mk(1,t)),...shuffle(ORDER).map(t=>mk(2,t))],
+  body:q=>`<div class="big" data-k="${q.kind}${q.c}${q.t}">${q.kind===1?bare(q.t,q.c):em(q.t)}</div><div class="tri">${q.op.map(o=>`<button data-a="ans:${o}" id="o${o}" aria-label="Lựa chọn">${q.kind===1?em(o):bare(o,q.c)}</button>`).join('')}</div>`,
+  tell:(q,v)=>v===q.t?`Đúng rồi! Quân ${P[v].n}.`:`${q.kind===1?'Đó là hình của quân':'Đó là quân'} ${P[v].n}. Đây mới là ${P[q.t].n}.`,
+  end:(ok,g,rev)=>finish(ok>=8,ok>=13?3:ok>=11?2:1,`Con đúng ${ok} trên 14 câu`,'B','pic2',undefined,g,rev)})};
 
 /* ---------- 3. Ghép đôi ---------- */
 A.pair=()=>{const cs=shuffle(shuffle(ORDER).slice(0,6).flatMap(t=>[t,t]));let open=[],left=6,turns=16,lock=false;
@@ -445,14 +453,17 @@ A.pair=()=>{const cs=shuffle(shuffle(ORDER).slice(0,6).flatMap(t=>[t,t]));let op
 
 /* ---------- 4. Tập đi ---------- */
 A.walk=()=>{show(hd('Tập đi',`⭐ ${S.stars}`)+`<div class="sel">${ORDER.map(t=>{const d=LV[t].filter((_,i)=>S.best[t+i]).length;
-  return`<button data-a="lv:${t}${d<LV[t].length?d:0}" aria-label="${P[t].n}">${pc(t)}<span class="n">${P[t].n}</span><small>${'●'.repeat(d)+'○'.repeat(LV[t].length-d)}</small></button>`}).join('')}</div>`);
+  return`<button data-a="lvs:${t}" aria-label="${P[t].n}">${pc(t)}<span class="n">${P[t].n}</span><small>${'●'.repeat(d)+'○'.repeat(LV[t].length-d)}</small></button>`}).join('')}</div>`);
   say('Con muốn tập quân nào?')};
+A.lvs=t=>{const d=LV[t].findIndex((_,i)=>!S.best[t+i]);
+  show(hd(P[t].n,`${LV[t].filter((_,i)=>S.best[t+i]).length}/${LV[t].length}`,'walk')+`<div class="say"><button data-a="again">🔊 ${P[t].d}</button></div><div class="lvs">${LV[t].map((_,i)=>`<button class="lvb${i===d?' nxt':''}" data-a="lv:${t}${i}" aria-label="Màn ${i+1}"><b>${i+1}</b><span>${st(S.best[t+i]||0)}</span></button>`).join('')}</div>`);
+  say('Quân '+P[t].n+'. Con chọn màn nhé.')};
 A.lv=v=>{const t=v[0],n=+v[1],l=LV[t][n],w=l.w;
   const g0={w,f:l.f||[],x:l.s[0],y:l.s[1],t:l.t||[],g:l.g||[]},opt=solve(t,g0).length,max=opt+3;
   let g={...g0},used=0,hist=[],hint=null,hinted=false,busy=false;
   const task=l.g?`${P[t].n} đi tới ngôi sao nhé`:`${P[t].n} ăn hết Tốt đen nhé`;
   const el=(q,h,c='',a='')=>`<${a?'button':'span'} class="c ${c}" style="${pos(w,q[0],q[1])}" ${a}>${h}</${a?'button':'span'}>`;
-  show(hd(`${P[t].n} ${n+1}/${LV[t].length}`,'','walk')+`<div class="say"><button data-a="again">🔊 ${task}</button></div><div id="wrap">${board(w,'')}</div>
+  show(hd(`${P[t].n} ${n+1}/${LV[t].length}`,'','lvs:'+t)+`<div class="say"><button data-a="again">🔊 ${task}</button></div><div id="wrap">${board(w,'')}</div>
   <div class="row"><button class="ib" data-a="undo" aria-label="Đi lại">↩️</button><button class="ib" data-a="hint" aria-label="Gợi ý">💡</button><button class="ib" data-a="lv:${v}" aria-label="Chơi lại">🔄</button></div>`,
   {go(z){if(busy)return;const[a,b]=z.split(',').map(Number),m=moves(t,g.x,g.y,g.t,g.f,w).find(q=>q[0]===a&&q[1]===b);if(!m)return;
      hist.push({g,used});hint=null;used++;const bd=document.getElementById('bd'),he=bd.querySelector('.hero');
@@ -462,7 +473,7 @@ A.lv=v=>{const t=v[0],n=+v[1],l=LV[t][n],w=l.w;
      if(prey){prey.classList.add('eat');fx.eat()}else fx.tap();
      later(()=>{busy=false;draw();
        if(!g.t.length&&!g.g.length){busy=true;const s=used===opt&&!hinted?3:used<=opt+1?2:1;const old=S.best[t+n]||0,gain=Math.max(0,s-old);S.best[t+n]=old+gain;
-         return later(()=>finish(true,s,`Quân ${P[t].n} tới đích rồi`,t,'lv:'+v,n+1<LV[t].length?`lv:${t}${n+1}`:'walk',gain),500)}
+         return later(()=>finish(true,s,`Quân ${P[t].n} tới đích rồi`,t,'lv:'+v,n+1<LV[t].length?`lv:${t}${n+1}`:'lvs:'+t,gain),500)}
        if(used>=max||!solve(t,g)){busy=true;later(()=>finish(false,0,used>=max?'Hết lượt đi rồi':'Quân không quay lại được rồi',t,'lv:'+v),700)}
      },380)},
    undo(){if(busy||!hist.length)return;({g,used}=hist.pop());hint=null;fx.tap();draw()},
@@ -475,10 +486,10 @@ A.lv=v=>{const t=v[0],n=+v[1],l=LV[t][n],w=l.w;
     document.getElementById('wrap').innerHTML=board(w,inner)};
   draw();fx.tap();say((n===0?P[t].d+' ':'')+task+'.')};
 
-function finish(win,s,msg,t,again,next,gain=s){
+function finish(win,s,msg,t,again,next,gain=s,rev){
   if(win){S.stars+=gain;save()}
   show(`<div class="end">${pc(t)}<h1>${win?'Giỏi quá!':'Thử lại nhé!'}</h1><div class="stars">${st(win?s:0)}</div><div>${msg}</div>
-  <div class="row"><button class="ib" data-a="${next?'walk':'home'}" aria-label="Về trang chọn">🏠</button>${win&&next?`<button class="ib" data-a="${again}" aria-label="Chơi lại">🔄</button><button class="cta" data-a="${next}" aria-label="Tiếp theo">▶ Tiếp</button>`:`<button class="cta" data-a="${again}">🔄 Chơi lại</button>`}</div></div>`);
+  <div class="row"><button class="ib" data-a="${/^lv:/.test(again)?'lvs:'+again[3]:/^mate:/.test(again)?'mates':'home'}" aria-label="Về trang chọn">🏠</button>${rev?'<button class="ib" data-a="rev" aria-label="Xem lại các câu">👀</button>':''}${win&&next?`<button class="ib" data-a="${again}" aria-label="Chơi lại">🔄</button><button class="cta" data-a="${next}" aria-label="Tiếp theo">▶ Tiếp</button>`:`<button class="cta" data-a="${again}">🔄 Chơi lại</button>`}</div></div>`,{rev});
   if(win){fx.win();confetti()}else fx.bad();
   say(win?`Giỏi quá! ${msg}. Con được ${s} sao.`:`${msg}. Mình thử lại nhé!`)}
 A.home();
