@@ -76,6 +76,33 @@ button{font-family:inherit;cursor:pointer;border:0}
 .opts.g2 .opt svg{width:clamp(110px,36vw,170px)}
 .opts.g2 .opt:has(svg){min-height:0;padding:6px}
 .cf{position:fixed;top:-60px;font-size:34px;z-index:99;pointer-events:none;animation:fall linear forwards}
+.home{align-content:stretch;grid-auto-rows:1fr}
+.home .mb{min-height:0}
+.tl{display:flex;flex-direction:column;gap:10px;background:#37474f;padding:14px;border-radius:30px}
+.tl span{width:clamp(84px,14vh,120px);height:clamp(84px,14vh,120px);border-radius:50%;background:#546e7a;display:flex;align-items:center;justify-content:center;font-size:clamp(40px,7vh,60px);filter:grayscale(1) brightness(.6)}
+.tl .on{filter:none}.tl .r{background:#f44336;box-shadow:0 0 26px #ff8a80}.tl .g{background:#43c04a;box-shadow:0 0 26px #a5f0a8}
+.trk{position:relative;width:100%;max-width:560px;height:84px;margin-top:22px;border-bottom:10px solid #8bc34a;border-radius:0 0 10px 10px}
+.trk .goal{position:absolute;right:0;bottom:0;font-size:44px}
+.rab{position:absolute;bottom:0;left:0;font-size:52px;line-height:1.1;transition:left .2s}
+.gob{width:100%;max-width:560px;align-self:center;min-height:clamp(110px,19vh,160px);font-size:64px;touch-action:none}
+.shk{animation:shake .4s}
+.seye{font-size:clamp(44px,8vh,64px);line-height:1.2}
+.sq{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:min(88vw,56vh,460px)}
+.sq button{aspect-ratio:1;border-radius:32px;font-size:clamp(64px,19vw,110px);line-height:1;box-shadow:0 7px 0 rgba(0,0,0,.18);opacity:.62;transition:transform .12s,opacity .12s;touch-action:none}
+.sq .on{opacity:1;transform:scale(1.07);box-shadow:0 0 0 8px #fff,0 0 30px #ffb300}
+.ftop{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:6px}
+.ftg{font-size:62px;line-height:1.1;background:#fff;border-radius:22px;padding:4px 14px;box-shadow:0 0 0 5px #ffb300}
+.fcnt{display:flex;gap:7px}.fcnt i{width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 3px #cfae7a}.fcnt .y{background:#43a047;box-shadow:none}
+.fgrid{display:grid;width:min(100%,520px);background:#dcedc8;border-radius:28px;padding:8px;gap:2px}
+.fgrid button{background:none;height:clamp(58px,10.4vh,96px);font-size:clamp(38px,6.6vh,62px);line-height:1;padding:0;border-radius:20px}
+.fgrid span{display:inline-block}
+.fgrid .ok{background:#fff;box-shadow:inset 0 0 0 5px #43a047}
+.cups{position:relative;width:min(100%,520px);aspect-ratio:1.9;margin-top:70px}
+.cup{position:absolute;bottom:0;width:33.33%;padding:0 5px;background:none;z-index:2}
+.cup span{display:block;transition:transform .45s}.cup svg{display:block;width:100%}
+.cup.up span{transform:translateY(-62%)}
+.ball{position:absolute;bottom:3%;width:33.33%;display:flex;justify-content:center}
+.ball::after{content:"";width:46%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff59d,#ffb300 60%,#f57c00)}
 @keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
 @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.1)}100%{transform:scale(1)}}
@@ -345,33 +372,55 @@ function begin(){
 }
 
 var MODES = [
-  {id:'letters', e:'🔤', t:'Chữ cái', c:'#ff7043'},
-  {id:'vr',      e:'📢', t:'Cách đọc chữ cái', c:'#00897b'},
-  {id:'count',   e:'🔢', t:'Đếm số', c:'#29b6f6'},
+  {id:'g-chu',   e:'🔤', t:'Chữ', c:'#ff7043'},
+  {id:'g-so',    e:'🔢', t:'Số', c:'#29b6f6'},
   {id:'english', e:'🗣️', t:'English', c:'#ab47bc'},
-  {id:'numbers', e:'🔟', t:'Đố số', c:'#26a69a'},
-  {id:'tw',      e:'✍️', t:'Tập viết chữ', c:'#5c6bc0'},
-  {id:'rules',   e:'👍', t:'Việc nên – không nên làm', c:'#f9a825', wide:true},
-  {id:'play',    e:'🎮', t:'Bé Chơi Vui', c:'#ec407a'},
-  {id:'chess',   e:'♟️', t:'Bé Học Cờ', c:'#c62f22'}
+  {id:'g-focus', e:'🎯', t:'Tập trung', c:'#26a69a'},
+  {id:'rules',   e:'👍', t:'Bé ngoan', c:'#f9a825'},
+  {id:'g-choi',  e:'🎮', t:'Chơi', c:'#ec407a'}
 ];
-
-function home(){
-  S.mode = null; S.token++; S.wdone = true; stopSpeech();
-  var h = '<div class="bar"><div class="chip">⭐ ' + S.total + '</div><div class="title">Bé Vui Học</div>' +
-          '<button class="ib" onclick="toggleSound()">' + (S.sound ? '🔊' : '🔇') + '</button></div><div class="menu">';
-  MODES.forEach(function(m){
-    h += '<button class="mb' + (m.wide ? ' wide' : '') + '" style="background:' + m.c + '" onclick="openMode(\'' + m.id + '\')">' +
+var GROUPS = {
+  'g-chu': {t:'Chữ', m:[
+    {id:'letters', e:'🔤', t:'Chữ cái', c:'#ff7043'},
+    {id:'vr',      e:'📢', t:'Cách đọc chữ cái', c:'#00897b'},
+    {id:'tw',      e:'✍️', t:'Tập viết chữ', c:'#5c6bc0'}]},
+  'g-so': {t:'Số', m:[
+    {id:'count',   e:'🍎', t:'Đếm số', c:'#29b6f6'},
+    {id:'numbers', e:'🔟', t:'Đố số', c:'#26a69a'}]},
+  'g-focus': {t:'Tập trung', two:true, m:[
+    {id:'f-go',    e:'🚦', t:'Đèn xanh, đèn đỏ', c:'#43a047'},
+    {id:'f-seq',   e:'🐶', t:'Nhớ thứ tự', c:'#5c6bc0'},
+    {id:'f-find',  e:'🔍', t:'Tìm hình', c:'#fb8c00'},
+    {id:'f-cup',   e:'🥤', t:'Cốc nào có bóng', c:'#e53935'}]},
+  'g-choi': {t:'Chơi', m:[
+    {id:'play',    e:'🎈', t:'Bé Chơi Vui', c:'#ec407a'},
+    {id:'chess',   e:'♟️', t:'Bé Học Cờ', c:'#c62f22'}]}
+};
+function tiles(list){
+  return list.map(function(m){
+    return '<button class="mb" style="background:' + m.c + '" onclick="openMode(\'' + m.id + '\')">' +
          '<span class="e">' + m.e + '</span><span class="t">' + m.t + '</span></button>';
-  });
-  h += '</div>';
-  app.innerHTML = h;
+  }).join('');
 }
+function home(){
+  S.mode = null; S.grp = null; S.token++; S.wdone = true; stopSpeech();
+  app.innerHTML = '<div class="bar"><div class="chip">⭐ ' + S.total + '</div><div class="title">Bé Vui Học</div>' +
+          '<button class="ib" onclick="toggleSound()">' + (S.sound ? '🔊' : '🔇') + '</button></div><div class="menu home">' + tiles(MODES) + '</div>';
+}
+function openGroup(g, quiet){
+  S.mode = null; S.grp = g; S.token++; S.wdone = true; stopSpeech();
+  app.innerHTML = '<div class="bar"><button class="ib" onclick="home()">🏠</button><div class="title">' + GROUPS[g].t + '</div><span style="width:56px"></span></div>' +
+    '<div class="menu"' + (GROUPS[g].two ? '' : ' style="grid-template-columns:1fr"') + '>' + tiles(GROUPS[g].m) + '</div>';
+  if (!quiet) say(GROUPS[g].t);
+}
+function goBack(){ if (S.grp) openGroup(S.grp, true); else home(); }
 function openMode(id){
   ctx(); sfx.tap();
   if (id === 'play') { location.href = 'choi-vui.html'; return; }
   if (id === 'chess') { location.href = 'co-tuong.html'; return; }
-  if (id === 'numbers') numMenu(); else if (id === 'tw') twMenu(); else if (id === 'vr') vrMenu(); else if (id === 'english') enMenu(); else start(id);
+  if (GROUPS[id]) return openGroup(id);
+  if (id.indexOf('f-') === 0) return fStart(id.slice(2));
+  if (id === 'numbers') numMenu(); else if (id === 'tw') twMenu(); else if (id === 'vr') vrMenu(); else if (id === 'english') { enMenu(); say('English', null, 'en'); } else start(id);
 }
 function toggleSound(){
   S.sound = !S.sound; if (!S.sound) stopSpeech(); else sfx.tap();
@@ -826,7 +875,7 @@ function pick(i){
 function backCall(){
   if (S.mode === 'numrec') return 'numMenu()';
   if (S.mode && S.mode.indexOf('en-') === 0) return "enTopic('" + S.mode.slice(3) + "')";
-  return 'home()';
+  return S.grp ? 'goBack()' : 'home()';
 }
 function finish(){
   S.total += S.stars; S.q = null; S.locked = true;
@@ -852,7 +901,7 @@ function finish(){
 function numMenu(){
   S.mode = null; S.token++; S.wdone = true; stopSpeech();
   app.innerHTML =
-    '<div class="bar"><button class="ib" onclick="home()">🏠</button><div class="title">Đố số</div><span style="width:56px"></span></div>' +
+    '<div class="bar"><button class="ib" onclick="goBack()">⬅️</button><div class="title">Đố số</div><span style="width:56px"></span></div>' +
     '<div class="menu" style="grid-template-columns:1fr">' +
       '<button class="mb" style="background:#26a69a" onclick="start(\'numrec\')"><span class="e">👀</span><span class="t">Nhận số</span></button>' +
       '<button class="mb" style="background:#7e57c2" onclick="writePick()"><span class="e">✍️</span><span class="t">Tập viết số</span></button>' +
@@ -1044,7 +1093,7 @@ var VR = [['a','a','a'],['ă','ă','á'],['â','â','ớ'],['b','bờ','bờ'],[
   ['p','pờ','pờ'],['q','cu','cu'],['r','rờ','rờ'],['s','sờ','sờ'],['t','tờ','tờ'],['u','u','u'],['ư','ư','ừ'],['v','vờ','vờ'],['x','xờ','xờ'],['y','y','í']];
 function vrMenu(){
   S.mode = 'vr'; S.token++; S.wdone = true; stopSpeech();
-  var h = '<div class="bar"><button class="ib" onclick="home()">🏠</button><div class="title">Cách đọc</div><span style="width:56px"></span></div>' +
+  var h = '<div class="bar"><button class="ib" onclick="goBack()">⬅️</button><div class="title">Cách đọc</div><span style="width:56px"></span></div>' +
           '<div class="menu" style="grid-template-columns:repeat(3,1fr);gap:10px;align-content:start;overflow-y:auto">';
   VR.forEach(function(v, i){
     h += '<button id="vr' + i + '" class="mb" style="background:#00897b;min-height:clamp(96px,15vh,130px);padding:6px" onclick="vrSay(' + i + ')">' +
@@ -1275,7 +1324,7 @@ var TWS = {sec: null, idx: 0, items: []};
 function twMenu(){
   S.mode = null; S.token++; S.wdone = true; stopSpeech();
   app.innerHTML =
-    '<div class="bar"><button class="ib" onclick="home()">🏠</button><div class="title">Tập viết chữ</div><span style="width:56px"></span></div>' +
+    '<div class="bar"><button class="ib" onclick="goBack()">⬅️</button><div class="title">Tập viết chữ</div><span style="width:56px"></span></div>' +
     '<div class="menu" style="grid-template-columns:1fr">' +
       '<button class="mb" style="background:#ff7043" onclick="twGroup(\'letters\')"><span class="e">🅰️</span><span class="t">Chữ cái</span></button>' +
       '<button class="mb" style="background:#29b6f6" onclick="twGroup(\'tones\')"><span class="e">á</span><span class="t">Dấu thanh</span></button>' +
@@ -1382,6 +1431,207 @@ function enLearnDone(tp){
   S.total++; sfx.win(); confetti(30);
   enTopic(tp);
   setTimeout(function(){ say([{t: 'Well done!', l: 'en'}]); }, 300);
+}
+
+/* ---------- Tập trung: 4 trò, mỗi lượt 5 vòng, khó dần theo sức bé ---------- */
+var FG = {id: null, n: 0, ok: 0, tot: 5, lv: 1, lock: true};
+var FNAME = {go: 'Đèn xanh, đèn đỏ', seq: 'Nhớ thứ tự', find: 'Tìm hình', cup: 'Cốc nào có bóng'};
+var FMAX = {go: 5, seq: 6, find: 5, cup: 8};
+var FMIN = {go: 1, seq: 2, find: 1, cup: 2};
+function fLoad(){ try { return JSON.parse(localStorage.getItem('bvh_focus') || '{}') || {}; } catch (e) { return {}; } }
+function fSave(id, lv){ try { var o = fLoad(); o[id] = lv; localStorage.setItem('bvh_focus', JSON.stringify(o)); } catch (e) {} }
+function fClamp(id, v){ return Math.max(FMIN[id], Math.min(FMAX[id], v)); }
+/* chỉ chạy khi bé còn ở đúng màn chơi này */
+function fLater(fn, ms){ var tk = S.token; setTimeout(function(){ if (tk === S.token) fn(); }, ms); }
+/* nói xong mới chạy tiếp; nếu máy không báo nói xong thì tự chạy tiếp */
+function fSay(text, cb, minMs){
+  var tk = S.token, done = false, t0 = Date.now();
+  function go(){ if (done) return; done = true; var w = Math.max(0, (minMs || 0) - (Date.now() - t0)); setTimeout(function(){ if (tk === S.token) cb(); }, w); }
+  say(text, go);
+  setTimeout(go, 1600 + text.length * 110);
+}
+function fStart(id){
+  ctx(); sfx.tap(); stopSpeech();
+  S.mode = 'focus'; S.token++; S.wdone = true;
+  FG = {id: id, n: 0, ok: 0, tot: 5, lv: fClamp(id, fLoad()[id] || FMIN[id]), lock: true};
+  fRound();
+}
+function fRound(){
+  if (FG.n >= FG.tot) return fEnd();
+  FG.lock = true;
+  ({go: goRound, seq: seqRound, find: findRound, cup: cupRound})[FG.id]();
+}
+function fFrame(body, replay){
+  var dots = '';
+  for (var i = 0; i < FG.tot; i++) dots += '<span class="d' + (i < FG.n ? ' done' : (i === FG.n ? ' cur' : '')) + '"></span>';
+  app.innerHTML = '<div class="top"><button class="ib" onclick="goBack()">⬅️</button><div class="dots">' + dots + '</div>' +
+    '<button class="ib" onclick="' + replay + '">🔊</button></div>' + body;
+}
+function fNext(good){
+  FG.lock = true; FG.n++;
+  if (good) FG.ok++;
+  fSay(good ? rnd(['Giỏi quá!', 'Đúng rồi!', 'Hay quá!']) : 'Mình thử lại nhé!', fRound, 1200);
+}
+function fEnd(){
+  if (FG.id === 'go' || FG.id === 'find') { if (FG.ok >= 4) FG.lv++; else if (FG.ok <= 1) FG.lv--; }
+  fSave(FG.id, fClamp(FG.id, FG.lv));
+  S.total += FG.ok;
+  var stars = '';
+  for (var i = 0; i < FG.tot; i++) stars += i < FG.ok ? '⭐' : '☆';
+  app.innerHTML = '<div class="end"><div class="big">🏆</div><div class="title">Con đã chơi xong!</div><div class="stars">' + stars + '</div>' +
+    '<div class="row"><button class="cta" style="background:#43a047" onclick="fStart(\'' + FG.id + '\')">🔁</button>' +
+    '<button class="cta" style="background:#ff7043" onclick="goBack()">⬅️</button></div></div>';
+  sfx.win(); confetti(16);
+  var n = FG.ok;
+  fLater(function(){ say(n ? 'Giỏi quá! Con được ' + n + ' ngôi sao!' : 'Con cố gắng lắm! Mình chơi lại nhé!'); }, 900);
+}
+
+/* Trò 1: đèn xanh thì chạm, đèn đỏ thì dừng */
+function goRound(){
+  FG.pos = 0; FG.len = 8 + FG.lv * 2; FG.miss = 0; FG.light = ''; FG.hop = 0;
+  fFrame('<div class="stage"><div class="tl"><span id="lr">✋</span><span id="lg">🐾</span></div>' +
+    '<div class="trk"><span class="goal">🥕</span><span id="rab" class="rab">🐰</span></div></div>' +
+    '<button id="gob" class="cta gob" onpointerdown="goTap()">🐾</button>', 'goHelp()');
+  goDraw();
+  if (FG.n === 0) fSay('Đèn xanh thì chạm cho thỏ chạy. Đèn đỏ thì dừng tay nhé!', goGreen);
+  else fLater(goGreen, 700);
+}
+function goHelp(){ say('Đèn xanh thì chạm. Đèn đỏ thì dừng tay.'); }
+function goDraw(){
+  var r = document.getElementById('rab');
+  if (r) r.style.left = (FG.pos / FG.len * 84) + '%';
+}
+function goLight(c){
+  FG.light = c; FG.at = Date.now(); FG.lock = false;
+  document.getElementById('lr').className = c === 'r' ? 'on r' : '';
+  document.getElementById('lg').className = c === 'g' ? 'on g' : '';
+  document.getElementById('gob').style.background = c === 'g' ? '#43a047' : '#e53935';
+  document.getElementById('gob').textContent = c === 'g' ? '🐾' : '✋';
+  if (c === 'g') tone(880, 0, 0.2); else tone(300, 0, 0.35, 'triangle', 0.22);
+}
+function goGreen(){ var n = FG.n; goLight('g'); fLater(function(){ if (FG.n === n && FG.light === 'g') goRed(); }, 1700 + Math.random() * (2600 - FG.lv * 250)); }
+function goRed(){ var n = FG.n; goLight('r'); fLater(function(){ if (FG.n === n && FG.light === 'r') goGreen(); }, 1600 + Math.random() * (1000 + FG.lv * 300)); }
+function goTap(){
+  if (FG.lock) return;
+  var now = Date.now(), r = document.getElementById('rab');
+  if (FG.light === 'g') {
+    if (now - FG.hop < 260) return;
+    FG.hop = now; FG.pos++; tone(500 + FG.pos * 25, 0, 0.09); goDraw();
+    if (FG.pos >= FG.len) { FG.light = ''; sfx.good(); fNext(FG.miss <= 1); }
+  } else if (FG.light === 'r') {
+    if (now - FG.at < 650 || now - FG.hop < 500) return; /* cho bé kịp dừng tay */
+    FG.hop = now; FG.miss++; FG.pos = Math.max(0, FG.pos - 1); goDraw(); sfx.bad();
+    r.classList.remove('shk'); void r.offsetWidth; r.classList.add('shk');
+  }
+}
+
+/* Trò 2: nhớ thứ tự các con vật */
+var SEQ = [{e:'🐶', s:'Gâu gâu', c:'#ff8a65', f:392}, {e:'🐱', s:'Meo meo', c:'#4fc3f7', f:494}, {e:'🐔', s:'Cục tác', c:'#ffd54f', f:587}, {e:'🐮', s:'Ụm bò', c:'#81c784', f:330}];
+function seqRound(){
+  var q = [], i;
+  for (i = 0; i < FG.lv; i++) { var x; do { x = Math.floor(Math.random() * 4); } while (i && x === q[i - 1]); q.push(x); }
+  FG.q = q; FG.i = 0;
+  var h = '<div class="stage"><div id="seye" class="seye">👀</div><div class="sq">';
+  SEQ.forEach(function(a, k){ h += '<button id="sq' + k + '" style="background:' + a.c + '" onpointerdown="seqTap(' + k + ')">' + a.e + '</button>'; });
+  fFrame(h + '</div></div>', 'seqReplay()');
+  if (FG.n === 0) fSay('Con nhìn và nghe nhé. Rồi chạm lại đúng thứ tự.', seqShow); else fLater(seqShow, 500);
+}
+function seqFlash(k, ms){
+  var b = document.getElementById('sq' + k); if (!b) return;
+  b.classList.add('on'); tone(SEQ[k].f, 0, 0.35);
+  setTimeout(function(){ b.classList.remove('on'); }, ms);
+}
+function seqShow(cb){
+  FG.lock = true; document.getElementById('seye').textContent = '👀';
+  var i = 0;
+  (function step(){
+    if (i >= FG.q.length) { if (typeof cb === 'function') return cb(); FG.lock = false; document.getElementById('seye').textContent = '👆'; return; }
+    var k = FG.q[i++]; seqFlash(k, 750);
+    fSay(SEQ[k].s, function(){ fLater(step, 200); }, 950);
+  })();
+}
+function seqReplay(){ if (!FG.lock && FG.i === 0) seqShow(); }
+function seqTap(k){
+  if (FG.lock) return;
+  seqFlash(k, 260);
+  if (k === FG.q[FG.i]) {
+    if (++FG.i >= FG.q.length) { FG.lock = true; FG.lv = fClamp('seq', FG.lv + 1); fLater(function(){ sfx.good(); fNext(true); }, 450); }
+  } else {
+    FG.lock = true; sfx.bad();
+    fLater(function(){ seqShow(function(){ FG.lv = fClamp('seq', FG.lv - 1); fNext(false); }); }, 800); /* cho bé xem lại thứ tự đúng */
+  }
+}
+
+/* Trò 3: tìm đủ các con vật */
+var FIND = [
+  [['🐝','con ong'],['🐞','con bọ rùa'],['🦋','con bướm'],['🐛','con sâu']],
+  [['🐶','con chó'],['🐱','con mèo'],['🦊','con cáo'],['🐻','con gấu']],
+  [['🐟','con cá'],['🐙','con bạch tuộc'],['🦀','con cua'],['🐢','con rùa']],
+  [['🐔','con gà'],['🦆','con vịt'],['🦉','con cú'],['🐧','con chim cánh cụt']],
+  [['🐰','con thỏ'],['🐭','con chuột'],['🐼','con gấu trúc'],['🐨','con gấu túi']]
+];
+function findRound(){
+  var total = [9, 12, 16, 20, 24][FG.lv - 1], cols = [3, 3, 4, 4, 4][FG.lv - 1], need = Math.min(3 + Math.floor((FG.lv + FG.n % 2) / 2), 6);
+  var g; do { g = Math.floor(Math.random() * FIND.length); } while (g === FG.g); FG.g = g;
+  var set = shuffle(FIND[g]), t = set[0], cells = [], i;
+  /* mức dễ: lẫn con vật khác nhóm; mức khó: lẫn con vật cùng nhóm */
+  var others = FG.lv >= 3 ? set.slice(1) : shuffle([].concat.apply([], FIND.filter(function(x, k){ return k !== g; }))).slice(0, 4);
+  for (i = 0; i < need; i++) cells.push(t[0]);
+  while (cells.length < total) cells.push(rnd(others)[0]);
+  FG.t = t; FG.need = need; FG.got = 0; FG.miss = 0;
+  var h = '<div class="ftop"><span class="ftg">' + t[0] + '</span><span id="fcnt" class="fcnt"></span></div><div class="stage"><div class="fgrid" style="grid-template-columns:repeat(' + cols + ',1fr)">';
+  shuffle(cells).forEach(function(c){
+    h += '<button data-c="' + c + '" onclick="findTap(this)"><span style="transform:translate(' + Math.round(Math.random() * 14 - 7) + 'px,' + Math.round(Math.random() * 10 - 5) + 'px) rotate(' + Math.round(Math.random() * 40 - 20) + 'deg)">' + c + '</span></button>';
+  });
+  fFrame(h + '</div></div>', 'findHelp()');
+  findCnt(); FG.lock = false;
+  fLater(findHelp, 250);
+}
+function findHelp(){ if (FG.lock) return; say('Con tìm cho đủ ' + NUM[FG.need] + ' ' + FG.t[1] + ' nhé!'); }
+function findCnt(){ var h = ''; for (var i = 0; i < FG.need; i++) h += '<i class="' + (i < FG.got ? 'y' : '') + '"></i>'; document.getElementById('fcnt').innerHTML = h; }
+function findTap(b){
+  if (FG.lock || b.classList.contains('ok')) return;
+  if (b.getAttribute('data-c') === FG.t[0]) {
+    b.classList.add('ok'); FG.got++; findCnt(); tone(520 + FG.got * 70, 0, 0.2);
+    if (FG.got >= FG.need) { FG.lock = true; fLater(function(){ sfx.good(); fNext(FG.miss <= 1); }, 350); }
+  } else { FG.miss++; sfx.bad(); b.classList.remove('shk'); void b.offsetWidth; b.classList.add('shk'); }
+}
+
+/* Trò 4: cốc nào có bóng */
+var CUPSVG = '<svg viewBox="0 0 100 110"><path d="M24 8 h52 q6 0 7 6 l11 84 q1 8 -8 8 H14 q-9 0 -8 -8 L17 14 q1 -6 7 -6Z" fill="#ef5350"/><path d="M13 48 h74 l3 20 H10Z" fill="#ffcdd2"/><rect x="3" y="96" width="94" height="12" rx="6" fill="#c62828"/></svg>';
+function cupRound(){
+  FG.at3 = [0, 1, 2]; FG.ball = Math.floor(Math.random() * 3);
+  var h = '<div class="stage"><div class="cups"><span id="ball" class="ball"></span>';
+  for (var i = 0; i < 3; i++) h += '<button id="cp' + i + '" class="cup" style="left:' + (i * 33.33) + '%" onclick="cupPick(' + i + ')"><span>' + CUPSVG + '</span></button>';
+  fFrame(h + '</div><div id="seye" class="seye">👀</div></div>', 'cupHelp()');
+  cupBall(true); cupUp(FG.ball, true);
+  if (FG.n === 0) fSay('Bóng ở trong cốc này. Con nhìn theo cốc nhé!', cupHide, 1500); else fLater(cupHide, 1700);
+}
+function cupHelp(){ if (!FG.lock) say('Bóng ở cốc nào?'); }
+function cupUp(i, up){ document.getElementById('cp' + i).classList.toggle('up', up); }
+function cupBall(on){ var b = document.getElementById('ball'); b.style.left = (FG.at3[FG.ball] * 33.33) + '%'; b.style.opacity = on ? 1 : 0; }
+function cupHide(){ cupUp(FG.ball, false); fLater(function(){ cupBall(false); cupMix(FG.lv); }, 550); }
+function cupMix(n){
+  if (n <= 0) { FG.lock = false; document.getElementById('seye').textContent = '❓'; cupHelp(); return; }
+  var p = rnd([[0, 1], [1, 2], [0, 2], [0, 1], [1, 2]]), a = FG.at3.indexOf(p[0]), b = FG.at3.indexOf(p[1]), ms = Math.max(480, 1000 - FG.lv * 70);
+  FG.at3[a] = p[1]; FG.at3[b] = p[0];
+  cupMove(a, p[0], p[1], 26, ms); cupMove(b, p[1], p[0], -26, ms);
+  tone(420, 0, 0.08); fLater(function(){ cupMix(n - 1); }, ms + 160);
+}
+function cupMove(i, from, to, dy, ms){
+  var el = document.getElementById('cp' + i), d = (from - to) * 100;
+  el.style.left = (to * 33.33) + '%'; el.style.zIndex = dy > 0 ? 3 : 1;
+  if (el.animate) el.animate([{transform: 'translate(' + d + '%,0)'}, {transform: 'translate(' + (d / 2) + '%,' + dy + '%)'}, {transform: 'translate(0,0)'}], {duration: ms, easing: 'ease-in-out'});
+}
+function cupPick(i){
+  if (FG.lock) return;
+  FG.lock = true; sfx.tap(); cupBall(true); cupUp(i, true);
+  var good = i === FG.ball;
+  fLater(function(){
+    if (good) sfx.good(); else { sfx.bad(); cupUp(FG.ball, true); }
+    FG.lv = fClamp('cup', FG.lv + (good ? 1 : -1));
+    fLater(function(){ fNext(good); }, good ? 300 : 1300);
+  }, 450);
 }
 
 splash();
